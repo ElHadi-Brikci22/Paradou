@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <g clip-path="url(#clip-r)">
+    <clipPath id="clip-r"><rect x="16" y="16" width="128" height="128" rx="14"/></clipPath>
+    <rect x="16" y="16" width="128" height="128" fill="#ffffff"/>
+    <rect x="16" y="16" width="14" height="128" fill="#2563eb"/>
+    <rect x="44" y="16" width="14" height="128" fill="#2563eb"/>
+    <rect x="72" y="16" width="14" height="128" fill="#2563eb"/>
+    <rect x="100" y="16" width="14" height="128" fill="#2563eb"/>
+    <rect x="128" y="16" width="14" height="128" fill="#2563eb"/>
+  </g>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="none" stroke="#0f172a" stroke-opacity="0.1" stroke-width="2"/>
+</svg>

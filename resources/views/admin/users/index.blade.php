@@ -113,9 +113,10 @@
                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Mot de Passe *</label>
-                <input type="password" name="password" required placeholder="Min 6 caractères"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Mot de Passe ou Code PIN *</label>
+                <input type="password" name="password" required placeholder="Min 4 caractères (unique pour chaque utilisateur)"
+                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 font-mono">
+                <p class="text-[10px] text-slate-500 mt-1">Chaque utilisateur doit avoir un mot de passe/code unique pour la connexion directe.</p>
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Rôle *</label>
@@ -162,14 +163,20 @@
                 <input type="email" id="edit-user-email" name="email" required
                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
             </div>
+            <div id="edit-current-password-group" class="hidden">
+                <label class="block text-xs font-semibold text-amber-400 uppercase tracking-wider mb-1">Ancien Mot de Passe (Requis pour Admin) *</label>
+                <input type="password" id="edit-user-current-password" name="current_password" placeholder="Saisir l'ancien mot de passe admin"
+                       class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-400 font-mono">
+                <p class="text-[10px] text-amber-300/80 mt-1">⚠️ Saisie obligatoire pour confirmer la modification du mot de passe Administrateur.</p>
+            </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Nouveau Mot de Passe (Optionnel)</label>
-                <input type="password" name="password" placeholder="Laissez vide pour ne pas modifier"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                <input type="password" id="edit-user-password" name="password" placeholder="Laissez vide pour ne pas modifier" oninput="toggleCurrentPasswordRequirement()"
+                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 font-mono">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Rôle *</label>
-                <select id="edit-user-role" name="role" required 
+                <select id="edit-user-role" name="role" required onchange="toggleCurrentPasswordRequirement()"
                         class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
                     <option value="cashier">Caissier (Accès caisse & commandes)</option>
                     <option value="admin">Administrateur (Accès complet)</option>
@@ -196,6 +203,7 @@
     }
 
     const usersMap = @json($users->keyBy('id'));
+    let currentEditUserRole = 'cashier';
 
     function handleUserRowClick(event, userId) {
         if (event.target.closest('button, a, input, select, form')) {
@@ -215,8 +223,34 @@
         document.getElementById('edit-user-name').value = user.name;
         document.getElementById('edit-user-email').value = user.email;
         document.getElementById('edit-user-role').value = user.role;
+        document.getElementById('edit-user-password').value = '';
+        if (document.getElementById('edit-user-current-password')) {
+            document.getElementById('edit-user-current-password').value = '';
+        }
+
+        currentEditUserRole = user.role;
+        toggleCurrentPasswordRequirement();
 
         document.getElementById('edit-user-modal').classList.remove('hidden');
+    }
+
+    function toggleCurrentPasswordRequirement() {
+        const passwordVal = document.getElementById('edit-user-password').value;
+        const pwdGroup = document.getElementById('edit-current-password-group');
+        const currentPwdInput = document.getElementById('edit-user-current-password');
+        const roleSelect = document.getElementById('edit-user-role');
+        const targetRole = roleSelect ? roleSelect.value : currentEditUserRole;
+
+        if (targetRole === 'admin' && passwordVal.trim().length > 0) {
+            pwdGroup.classList.remove('hidden');
+            if (currentPwdInput) currentPwdInput.setAttribute('required', 'required');
+        } else {
+            pwdGroup.classList.add('hidden');
+            if (currentPwdInput) {
+                currentPwdInput.removeAttribute('required');
+                currentPwdInput.value = '';
+            }
+        }
     }
     
     function closeEditUserModal() {

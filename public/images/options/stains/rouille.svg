@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Orange-brown granular rust oxidation -->
+  <path d="M65 55 C90 45, 110 65, 105 85 C115 105, 90 120, 75 110 C55 115, 45 95, 55 80 C45 65, 55 55, 65 55 Z" fill="#c2410c" fill-opacity="0.85"/>
+  <circle cx="80" cy="82" r="16" fill="#9a3412"/>
+  <circle cx="115" cy="70" r="3.5" fill="#ea580c"/>
+  <circle cx="50" cy="105" r="4" fill="#c2410c"/>
+</svg>

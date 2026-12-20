@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Red Lipstick Kiss mark -->
+  <path d="M55 75 C60 62, 75 62, 80 68 C85 62, 100 62, 105 75 C95 82, 65 82, 55 75 Z" fill="#e11d48"/>
+  <path d="M58 80 C68 96, 92 96, 102 80 C90 84, 70 84, 58 80 Z" fill="#be123c"/>
+</svg>

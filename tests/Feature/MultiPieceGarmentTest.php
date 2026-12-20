@@ -190,10 +190,12 @@ class MultiPieceGarmentTest extends TestCase
         $response = $this->actingAs($this->cashier)->get("/orders/{$order->id}/print-tags");
         $response->assertStatus(200);
 
-        // Should show service and Nbr Pieces=3 next to it
-        $response->assertSee('SERVICE: Nettoyage à sec');
-        $response->assertSee('Nbr Pieces=3');
-        // Ensure old banners are removed
+        // Compact hanger tags display ticket number, client name, and piece fractions (1/3, 2/3, 3/3)
+        $response->assertSee('000888');
+        $response->assertSee('1/3');
+        $response->assertSee('2/3');
+        $response->assertSee('3/3');
+        // Ensure old multi-line banners are removed
         $response->assertDontSee('PIÈCE 1 / 3');
         $response->assertDontSee('Nombre de pièces = 3');
         $response->assertDontSee('Veste');

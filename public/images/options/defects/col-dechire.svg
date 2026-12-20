@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Collar shape -->
+  <path d="M40 40 L80 65 L120 40 L105 95 L80 75 L55 95 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <!-- Rip on right lapel -->
+  <path d="M100 60 L115 75 L108 82 L120 88 L105 95" stroke="#ef4444" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

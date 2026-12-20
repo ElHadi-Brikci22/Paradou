@@ -159,18 +159,31 @@
 
                 <div class="border border-slate-100 rounded-2xl overflow-hidden divide-y divide-slate-100">
                     @foreach($order->orderItems as $item)
+                        @php
+                            $isItemDelivered = $order->status === 'delivered' || (bool)$item->is_delivered;
+                        @endphp
                         <div class="p-3 flex items-center justify-between hover:bg-slate-50/60 transition-colors">
-                            <div class="min-w-0 pr-3">
-                                <div class="font-bold text-xs text-slate-900 truncate">
-                                    {{ $item->garmentItem ? $item->garmentItem->name : 'Article' }}
-                                    @if($item->pieces && $item->pieces > 1)
-                                        <span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded font-mono">({{ $item->pieces }} pièces)</span>
-                                    @endif
-                                </div>
-                                <div class="text-[11px] text-slate-500 flex items-center space-x-2 mt-0.5">
-                                    <span class="font-medium text-indigo-600">{{ $item->service ? $item->service->name : 'Service' }}</span>
-                                    <span>•</span>
-                                    <span>Qté : <strong>{{ floatval($item->quantity) }}</strong></span>
+                            <div class="min-w-0 pr-3 flex items-center">
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded border-2 {{ $isItemDelivered ? 'border-emerald-600 bg-emerald-50 text-emerald-700 font-black' : 'border-slate-300 bg-white text-transparent' }} text-xs mr-2.5 shrink-0 font-mono" title="{{ $isItemDelivered ? 'Article livré' : 'Non livré' }}">
+                                    {{ $isItemDelivered ? '✓' : '' }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-xs text-slate-900 truncate flex items-center flex-wrap gap-1">
+                                        <span>{{ $item->garmentItem ? $item->garmentItem->name : 'Article' }}</span>
+                                        @if($isItemDelivered)
+                                            <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100/90 border border-emerald-200 px-1.5 py-0.2 rounded uppercase tracking-wider">LIVRÉ</span>
+                                        @else
+                                            <span class="text-[9px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded uppercase tracking-wider">AU PRESSING</span>
+                                        @endif
+                                        @if($item->pieces && $item->pieces > 1)
+                                            <span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded font-mono">({{ $item->pieces }} pièces)</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 flex items-center space-x-2 mt-0.5">
+                                        <span class="font-medium text-indigo-600">{{ $item->service ? $item->service->name : 'Service' }}</span>
+                                        <span>•</span>
+                                        <span>Qté : <strong>{{ floatval($item->quantity) }}</strong></span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -181,6 +194,16 @@
                     @endforeach
                 </div>
             </div>
+
+            @php
+                $priorCreditInfo = ($order->client && !$order->client->isPassager())
+                    ? $order->client->getPriorCreditDetails($order->id)
+                    : ['total' => 0, 'latest_date' => null, 'orders' => []];
+                $clientPriorCredit = $priorCreditInfo['total'];
+                $priorCreditDate = $priorCreditInfo['latest_date'];
+                $priorCreditOrders = $priorCreditInfo['orders'];
+                $hasPriorCredit = $clientPriorCredit > 0;
+            @endphp
 
             <!-- Financial Summary Box -->
             <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 space-y-2.5 shadow-lg">
@@ -207,6 +230,27 @@
                         {{ number_format($order->balance_amount, 0, '.', ' ') }} DA
                     </div>
                 </div>
+
+                @if($hasPriorCredit)
+                    <div class="border-t border-slate-800 pt-2.5 space-y-1">
+                        <div class="flex justify-between items-center text-xs text-amber-300">
+                            <span class="font-semibold">
+                                ⚠️ Crédit antérieur{{ $priorCreditDate ? ' (du ' . $priorCreditDate->format('d/m/Y') . ')' : '' }}
+                            </span>
+                            <span class="font-mono font-bold">+ {{ number_format($clientPriorCredit, 0, '.', ' ') }} DA</span>
+                        </div>
+                        @foreach($priorCreditOrders as $pco)
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+                                <span>Ticket #{{ $pco['ticket_number'] }} ({{ $pco['credit_date'] ? $pco['credit_date']->format('d/m/Y') : '-' }})</span>
+                                <span>{{ number_format($pco['balance_amount'], 0, '.', ' ') }} DA</span>
+                            </div>
+                        @endforeach
+                        <div class="flex justify-between items-center pt-1.5 border-t border-slate-800/80 text-xs font-bold text-white">
+                            <span>Total Global Dû</span>
+                            <span class="font-mono text-amber-400">{{ number_format($clientPriorCredit + $order->balance_amount, 0, '.', ' ') }} DA</span>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <!-- Remarks / Notes if any -->

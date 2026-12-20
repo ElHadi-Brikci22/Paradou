@@ -102,7 +102,22 @@
                         <!-- Badges Grid Container -->
                         <div class="flex flex-wrap gap-2.5 min-h-[120px] p-5 bg-slate-950/40 border border-slate-800/80 rounded-xl" id="badges-container-{{ $key }}">
                             @foreach($meta['data'] as $item)
-                                <div class="badge-item flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/60 bg-slate-850 hover:bg-slate-800 hover:border-slate-600 text-slate-200 transition-all shadow-sm">
+                                @php
+                                    $slug = \Illuminate\Support\Str::slug($item);
+                                    $aliasMap = [
+                                        'patterns' => ['a-reure' => 'a-rayures', 'mouchte' => 'mouchete'],
+                                        'defects' => ['accroc' => 'dechire', 'usure' => 'delave'],
+                                        'stains' => ['collier-souillee' => 'col-souille', 'col-souille' => 'col-souille']
+                                    ];
+                                    if (isset($aliasMap[$key][$slug])) {
+                                        $slug = $aliasMap[$key][$slug];
+                                    }
+                                    $imgPath = "images/options/{$key}/{$slug}.svg";
+                                @endphp
+                                <div class="badge-item flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/60 bg-slate-850 hover:bg-slate-800 hover:border-slate-600 text-slate-200 transition-all shadow-sm">
+                                    @if(file_exists(public_path($imgPath)))
+                                        <img src="{{ asset($imgPath) }}" class="w-5 h-5 object-contain rounded-md bg-white p-0.5 shadow-xs" alt="">
+                                    @endif
                                     <span>{{ $item }}</span>
                                     <input type="hidden" name="items[]" value="{{ $item }}">
                                     <button type="button" onclick="removeItem(this)" class="text-slate-400 hover:text-rose-400 font-bold transition-colors cursor-pointer ml-1">×</button>

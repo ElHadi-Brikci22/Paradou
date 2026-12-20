@@ -35,31 +35,32 @@ class ClientApiController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:50',
             'discount_percent' => 'nullable|integer|min:0|max:100',
             'address' => 'nullable|string|max:255',
             'remarks' => 'nullable|string'
+        ], [
+            'name.required' => 'Le nom du client est obligatoire.',
+            'phone.required' => 'Le numéro de téléphone est obligatoire pour enregistrer un client.'
         ]);
 
-        if (!empty($validated['phone'])) {
-            $phone = trim($validated['phone']);
-            $existing = Client::where('phone', $phone)->first();
-            if ($existing) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Ce numéro existe déjà et appartient au client {$existing->name}"
-                ]);
-            }
+        $phone = trim($validated['phone']);
+        $existing = Client::where('phone', $phone)->first();
+        if ($existing) {
+            return response()->json([
+                'success' => false,
+                'message' => "Ce numéro existe déjà et appartient au client {$existing->name}"
+            ]);
         }
 
-        // Generate next code
-        $lastClient = Client::orderBy('id', 'desc')->first();
+        // Generate next code (excluding GUEST)
+        $lastClient = Client::where('code', '!=', 'GUEST')->orderBy('id', 'desc')->first();
         $nextCode = $lastClient ? str_pad(intval($lastClient->code) + 1, 6, '0', STR_PAD_LEFT) : '000001';
 
         $client = Client::create([
             'code' => $nextCode,
             'name' => $validated['name'],
-            'phone' => $validated['phone'] ?? null,
+            'phone' => $phone,
             'address' => $validated['address'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
             'discount_percent' => intval($validated['discount_percent'] ?? 0),

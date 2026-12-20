@@ -3,8 +3,12 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 
 strBaseDir = fso.GetParentFolderName(WScript.ScriptFullName)
 strDesktop = WshShell.SpecialFolders("Desktop")
-strShortcutPath = strDesktop & "\MSK DRY PLUS - Caisse.lnk"
-strTargetVbs = strBaseDir & "\Lancer_MSK_Caisse.vbs"
+strShortcutPath = strDesktop & "\Paradou POS - Caisse.lnk"
+If fso.FileExists(strBaseDir & "\Lancer_Caisse_Silencieux.vbs") Then
+    strTargetVbs = strBaseDir & "\Lancer_Caisse_Silencieux.vbs"
+Else
+    strTargetVbs = strBaseDir & "\Lancer_MSK_Caisse.vbs"
+End If
 strIconPath = strBaseDir & "\public\favicon.ico"
 
 Set oShortcut = WshShell.CreateShortcut(strShortcutPath)

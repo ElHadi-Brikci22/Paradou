@@ -1,0 +1,367 @@
+================================================================================
+PROMPT - INTÉGRATION DES STATISTIQUES DES COMMANDES À CRÉDIT DANS LE DASHBOARD
+================================================================================
+PROJET   : PARADOU POS / MSK DRY PLUS
+OBJET    : Ajout et mise en valeur des commandes en crédit (créances clients) 
+           dans le Tableau de Bord Administrateur (comme les dépenses).
+================================================================================
+
+Tu travailles sur le projet Laravel PARADOU POS (MSK DRY PLUS).
+
+MISSION :
+Intégrer les statistiques détaillées des commandes à crédit (créances clients) dans le Dashboard Administrateur afin qu'elles bénéficient du même niveau de visibilité et d'analyse que les dépenses (KPI en haut, colonne dans le tableau des caissiers, badges récapitulatifs des top clients débiteurs, et affichage du caissier responsable).
+
+FICHIERS À MODIFIER :
+1. `app/Http/Controllers/Admin/DashboardController.php`
+2. `resources/views/admin/dashboard.blade.php`
+
+--------------------------------------------------------------------------------
+ÉTAPE 1 : MODIFICATIONS DANS `DashboardController.php`
+--------------------------------------------------------------------------------
+
+1. Calcul des crédits par caissier dans `$usersStats` (mode global `userId === 'all'`) :
+   - Juste après le calcul de `$expenseSums`, ajouter le calcul des créances par utilisateur :
+     ```php
+     $creditSums = Order::whereIn('status', ['delivered', 'partially_delivered'])
+         ->where('balance_amount', '>', 0)
+         ->whereBetween('order_date', [$start, $end])
+         ->select('user_id', DB::raw('SUM(balance_amount) as credit'), DB::raw('COUNT(id) as credit_tickets'))
+         ->groupBy('user_id')
+         ->get()
+         ->keyBy('user_id');
+     ```
+   - Dans la boucle `foreach ($users as $u)`, extraire :
+     ```php
+     $uCredit = $creditSums->get($u->id);
+     $credit = $uCredit ? floatval($uCredit->credit) : 0;
+     $creditTickets = $uCredit ? intval($uCredit->credit_tickets) : 0;
+     ```
+   - Ajouter `'credit' => $credit, 'credit_tickets' => $creditTickets` dans le tableau retourné pour chaque utilisateur dans `$usersStats`.
+
+2. Calcul des crédits par caissier dans le mode segmenté (`$segment !== 'all'`) :
+   - Initialiser `'credit' => 0, 'credit_tickets' => 0` dans `$usersStatsTemp[$order->user_id]`.
+   - Si `in_array($order->status, ['delivered', 'partially_delivered']) && $order->balance_amount > 0` : incrémenter le nombre de tickets à crédit et ajouter la part crédit proportionnelle de l'article (`$itemBalance`) pour cet utilisateur.
+
+3. Calcul des Top Clients débiteurs (`$topCreditClients`) :
+   - Juste après la requête `$creditOrders`, ajouter :
+     ```php
+     $topCreditClients = (clone $creditStatsQuery)
+         ->select('client_id', DB::raw('SUM(balance_amount) as total_debt'), DB::raw('COUNT(id) as tickets_count'))
+         ->groupBy('client_id')
+         ->orderByDesc('total_debt')
+         ->limit(5)
+         ->with('client')
+         ->get();
+     ```
+
+4. Transmission à la vue :
+   - Ajouter `'topCreditClients'` dans le `compact(...)` à la fin de la méthode `index()`.
+
+--------------------------------------------------------------------------------
+ÉTAPE 2 : MODIFICATIONS DANS `resources/views/admin/dashboard.blade.php`
+--------------------------------------------------------------------------------
+
+1. Grille des KPI en haut (Rangée 1) :
+   - Passer la grille de `lg:grid-cols-5` à `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4`.
+   - Ajouter la carte KPI dédiée pour les Crédits (comme pour les Dépenses) :
+     - Titre : `Commandes en Crédit`
+     - Bordure : `border-l-4 border-l-amber-500`
+     - Montant : `{{ number_format($totalCreditAmount, 0, '.', ' ') }} DA`
+     - Bouton raccourci : lien `Suivi` vers `route('orders.index', ['status' => 'credit'])`
+     - Sous-texte : `{{ $totalCreditTickets }} ticket(s) non soldé(s)` et lien d'ancrage `Voir détail` vers `#credit-section`.
+
+2. Tableau "Performance par Acteur (Caissiers & Admins)" (Rangée 4) :
+   - Ajouter la colonne d'en-tête `<th class="py-3 px-4 text-right">Crédits Accordés</th>`.
+   - Dans le corps du tableau, afficher pour chaque caissier son montant de crédit accordé :
+     ```blade
+     <td class="py-3 px-4 text-right font-semibold text-amber-400 font-mono">
+         @if(isset($stat['credit']) && $stat['credit'] > 0)
+             {{ number_format($stat['credit'], 0, '.', ' ') }} DA
+             <span class="text-[9px] text-slate-500 block">({{ $stat['credit_tickets'] ?? 0 }} tkt)</span>
+         @else
+             <span class="text-slate-500">0 DA</span>
+         @endif
+     </td>
+     ```
+
+3. Section "Suivi & Analyse des Commandes Livrées à Crédit" (Rangée 5) :
+   - Ajouter l'attribut `id="credit-section"` sur la carte principale `<div class="kpi-card ...">`.
+   - Dans l'en-tête de la section, afficher à droite le montant total des créances de la période et le bouton de redirection vers le suivi des commandes.
+   - Juste sous l'en-tête (comme pour les catégories de dépenses), afficher les badges des clients les plus endettés :
+     ```blade
+     @if(isset($topCreditClients) && $topCreditClients->isNotEmpty())
+         <div class="flex flex-wrap items-center gap-2 mb-4">
+             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Top clients à crédit :</span>
+             @foreach($topCreditClients as $tcc)
+                 <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-amber-500/30 text-xs font-medium text-slate-300">
+                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                     <span>{{ $tcc->client ? $tcc->client->name : 'N/A' }} :</span>
+                     <span class="font-bold text-amber-400 font-mono">{{ number_format($tcc->total_debt, 0, '.', ' ') }} DA</span>
+                     <span class="text-[10px] text-slate-500">({{ $tcc->tickets_count }} tkt)</span>
+                 </div>
+             @endforeach
+         </div>
+     @endif
+     ```
+   - Dans le tableau des tickets à crédit, ajouter la colonne `Caissier` pour afficher quel utilisateur a servi la commande (`{{ $co->user ? $co->user->name : '—' }}`).
+   - **Important :** Veiller à ce que la balise `</div>` de fermeture de la carte des crédits soit bien fermée avant la ligne `<!-- Row: Suivi & Comptabilisation des Charges (Dépenses) -->`.
+
+--------------------------------------------------------------------------------
+VÉRIFICATION FINALE :
+--------------------------------------------------------------------------------
+1. Exécuter `php artisan view:clear` pour vider le cache des vues Blade compilées.
+2. Vérifier que la page `/admin/dashboard` s'affiche sans erreur avec les 6 cartes KPI et le tableau des caissiers à jour.
+================================================================================
+
+
+================================================================================
+PARTIE 2 : AUTHENTIFICATION DIRECTE PAR MOT DE PASSE UNIQUE (SANS USERNAME)
+================================================================================
+OBJET : Supprimer la liste déroulante des utilisateurs à la connexion et permettre
+        une saisie directe et rapide du mot de passe / code PIN unique. Le système
+        détecte et connecte automatiquement l'utilisateur correspondant (Admin ou Caissier).
+================================================================================
+
+FICHIERS À MODIFIER :
+1. `app/Http/Controllers/Auth/LoginController.php`
+2. `resources/views/auth/login.blade.php`
+3. `app/Http/Controllers/Admin/UserController.php`
+
+--------------------------------------------------------------------------------
+1. MODIFICATIONS DANS `LoginController.php`
+--------------------------------------------------------------------------------
+Remplacer la méthode `login(Request $request)` pour valider uniquement le mot de passe :
+```php
+public function login(Request $request)
+{
+    $request->validate([
+        'password' => ['required', 'string'],
+    ], [
+        'password.required' => 'Veuillez saisir votre mot de passe ou code PIN.',
+    ]);
+
+    $inputPassword = $request->input('password');
+
+    // Détecter l'utilisateur correspondant au mot de passe unique
+    $users = User::all();
+    $matchedUser = null;
+
+    foreach ($users as $user) {
+        if (\Illuminate\Support\Facades\Hash::check($inputPassword, $user->password)) {
+            $matchedUser = $user;
+            break;
+        }
+    }
+
+    if (!$matchedUser) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'password' => ['Mot de passe incorrect.'],
+        ]);
+    }
+
+    \Illuminate\Support\Facades\Auth::login($matchedUser, false);
+    $request->session()->regenerate();
+    $request->session()->put('last_activity_time', time());
+    
+    $intended = session()->pull('url.intended', '/');
+    if (str_contains($intended, '/option-image/') || str_contains($intended, '/api/')) {
+        $intended = '/';
+    }
+    
+    return redirect($intended);
+}
+```
+
+--------------------------------------------------------------------------------
+2. MODIFICATIONS DANS `login.blade.php`
+--------------------------------------------------------------------------------
+- Supprimer le bloc de sélection `<select id="email" name="email">`.
+- Conserver uniquement le champ mot de passe avec autofocus :
+  `<input id="password" name="password" type="password" required autofocus ...>`
+- Le message d'erreur s'affiche sous le champ avec `@error('password')`.
+
+--------------------------------------------------------------------------------
+3. MODIFICATIONS DANS `UserController.php` (Garantie d'unicité)
+--------------------------------------------------------------------------------
+Dans les méthodes `store` et `update`, ajouter une vérification que le nouveau mot de passe
+n'est pas déjà attribué à un autre utilisateur dans la base de données afin d'éviter toute collision.
+================================================================================
+
+
+================================================================================
+PARTIE 3 : COORDONNÉES ET CONTACTS DANS LE FOOTER (COPYRIGHTS)
+================================================================================
+FICHIERS : `resources/views/layouts/app.blade.php` et `resources/views/auth/login.blade.php`
+Ajouter les coordonnées de Hadi Brikci dans le footer :
+- Téléphones : 0659219309 / 0775794463 (avec liens `tel:`)
+- Email : hadibrikci@yahoo.com (avec lien `mailto:`)
+================================================================================
+
+
+================================================================================
+PARTIE 4 : DOSSIER COMPLET PAR ACTEUR (AVANCES, SALAIRES, CHARGES & CONGÉS)
+================================================================================
+OBJET : Lorsqu'on filtre le Dashboard sur un acteur précis (ex: Zineb) ou qu'on
+        consulte le tableau comparatif par acteur, afficher TOUT ce qui le
+        concerne : ventes, encaissements, remises, crédits, avances sur salaire,
+        salaires/primes, sorties de caisse saisies, et congés/absences.
+================================================================================
+
+1. BASE DE DONNÉES & MODÈLES :
+   - Migration `add_beneficiary_user_id_to_expenses_table` :
+     Ajouter `beneficiary_user_id` (`foreignId('beneficiary_user_id')->nullable()->after('user_id')->constrained('users')->nullOnDelete()`).
+   - Migration `create_staff_leaves_table` :
+     Créer la table `staff_leaves` (`id`, `user_id` -> `users.id` cascade, `recorded_by` -> `users.id` nullOnDelete, `type` varchar(80), `start_date` date, `end_date` date, `days_count` decimal(5,1), `notes` text nullable, timestamps).
+   - Modèle `app/Models/Expense.php` :
+     Ajouter `'beneficiary_user_id'` dans `$fillable`, la relation `beneficiary()` (`belongsTo(User::class, 'beneficiary_user_id')`), et `isStaffPersonalCharge()`.
+   - Modèle `app/Models/StaffLeave.php` :
+     Relations `user()` et `recorder()`.
+   - Modèle `app/Models/User.php` :
+     Relations `beneficiaryExpenses()` et `leaves()`.
+   - Exécuter `php artisan migrate --force`.
+
+2. CONTRÔLEURS & ROUTES :
+   - `app/Http/Controllers/Admin/ExpenseController.php` :
+     Valider `'beneficiary_user_id' => 'nullable|exists:users,id'` dans `store()` et charger `['user', 'beneficiary']`.
+   - `app/Http/Controllers/Admin/StaffLeaveController.php` :
+     Méthodes `store()` (calcul auto de `days_count` si non saisi, `recorded_by = Auth::id()`) et `destroy()`.
+   - `routes/web.php` (dans le groupe `role:admin`) :
+     - `POST /admin/leaves` -> `StaffLeaveController@store` (`admin.leaves.store`)
+     - `DELETE /admin/leaves/{id}` -> `StaffLeaveController@destroy` (`admin.leaves.destroy`)
+
+3. LOGIQUE DASHBOARD (`app/Http/Controllers/Admin/DashboardController.php`) :
+   - Lorsqu'un acteur est sélectionné (`$userId !== 'all'`) :
+     - Filtrer les charges avec : `where('beneficiary_user_id', $userId)->orWhere('user_id', $userId)`.
+     - Filtrer les congés avec `whereDate('start_date', '<=', $end->toDateString())->whereDate('end_date', '>=', $start->toDateString())`.
+     - Construire `$actorDossier` contenant : avances sur salaire (`advances_amount`, `advances_count`), salaires & primes (`salaries_amount`, `other_beneficiary_amount`), cumul tout temps (`all_time_advances_salaries`, `all_time_leave_days`), sorties caisse magasin saisies (`recorded_store_amount`), paiements encaissés & règlements de crédit (`payments_count`, `credit_settlements_amount`), et les 25 derniers tickets (`recent_orders`) & 25 derniers encaissements (`recent_payments`).
+   - En mode global (`$userId === 'all'`) :
+     - Attribuer chaque charge à `COALESCE(beneficiary_user_id, user_id) as actor_id` dans `$expenseSums`.
+     - Enrichir `$usersStats` avec `personal_charges`, `advances`, `leave_days`, `leaves_count`.
+
+4. INTERFACE (`resources/views/admin/dashboard.blade.php`) :
+   - Ajouter le bouton `+ Congé / Absence` dans l'en-tête et le modal `#leaveModal`.
+   - Dans `#expenseModal`, ajouter le champ `<select name="beneficiary_user_id">` (*Employé / Acteur concerné*), pré-sélectionné si un acteur est filtré.
+   - Afficher le bloc **Dossier Acteur : {{ $actorDossier['user']->name }}** quand un acteur est sélectionné, avec ses cartes récapitulatives et ses tableaux *Tickets Émis* / *Encaissements Reçus*.
+   - Dans le tableau *Performance par Acteur*, rendre le nom cliquable pour filtrer sur l'acteur et ajouter les colonnes `Avances / Salaires` et `Congés / Abs.`.
+   - Dans *Charges & Dépenses*, ajouter la colonne `Employé / Bénéficiaire`, et ajouter la section `#leaves-section` (*Congés & Absences*).
+
+
+================================================================================
+PARTIE 5 : COMPTEUR SPÉCIAL POUR LES COMMANDES EN GROS (PRÉFIXE GR-)
+================================================================================
+OBJET : Donner aux commandes en gros un compteur indépendant avec le préfixe
+        `GR-` (ex: `GR-0001`, `GR-0002`, ...) sans impacter le compteur normal
+        des commandes au détail (`001010`, `001011`, ...).
+================================================================================
+
+1. BASE DE DONNÉES & MODÈLE :
+   - Migration `add_is_wholesale_to_orders_table` :
+     Ajouter `$table->boolean('is_wholesale')->default(false)->after('is_express');`.
+   - `app/Models/Order.php` :
+     - Ajouter `'is_wholesale'` dans `$fillable` et `'is_wholesale' => 'boolean'` dans `$casts`.
+     - Ajouter `Order::formatTicketNumber(int $sequence, bool $isWholesale = false): string` (`GR-0001` en gros, 6 chiffres `000001` en détail).
+     - Ajouter `Order::generateNextTicketNumber(bool $isWholesale = false, bool $lockForUpdate = false): string` :
+       - En gros (`$isWholesale === true`) : cherche le max numérique parmi `ticket_number LIKE 'GR-%'` et retourne `GR-XXXX`.
+       - En détail (`$isWholesale === false`) : cherche le dernier ticket numérique (`orderBy('id', 'desc')`) où `ticket_number NOT LIKE 'GR-%'` et `is_wholesale = false`, et incrémente sans jamais être perturbé par les tickets `GR-` ou les anciens numéros non séquentiels.
+     - Exécuter `php artisan migrate --force`.
+
+2. CONTRÔLEURS :
+   - `app/Http/Controllers/CheckoutController.php` :
+     Calculer `$nextTicketNumber = Order::generateNextTicketNumber(false);` et `$nextWholesaleTicketNumber = Order::generateNextTicketNumber(true);` et les passer à la vue.
+   - `app/Http/Controllers/OrderController.php` :
+     Valider `'is_wholesale' => 'nullable|boolean'` dans `store()` et `update()`.
+     Dans `store()`, si `is_wholesale` est vrai (ou si le ticket commence par `GR-`), attribuer atomiquement le prochain numéro via `Order::generateNextTicketNumber(true, true)` (ou incrémenter le `GR-` si collision) et enregistrer `is_wholesale`.
+   - `app/Http/Controllers/Api/PosApiController.php` :
+     Dans `bootstrap()`, retourner `next_ticket_number` et `next_wholesale_ticket_number`.
+     Dans `syncOrders()`, accepter et enregistrer `orders.*.is_wholesale`.
+
+3. VUES :
+   - `resources/views/checkout/index.blade.php` :
+     - Déclarer `nextDetailTicketNumber` et `nextWholesaleTicketNumber`.
+     - Dans `setPricingMode(mode)` (hors mode édition), basculer automatiquement `#ticket-number-input` et `#collapsed-ticket-number-badge` sur `nextWholesaleTicketNumber` en mode `wholesale`, et sur `nextDetailTicketNumber` en mode `detail`.
+     - Lors de la soumission (`submitOrder()`), envoyer `is_wholesale: pricingMode === 'wholesale'` et appeler `incrementNextTicketNumber(data.ticket_number)` pour incrémenter le bon compteur (`GR-` ou normal).
+     - En mode édition (`editingOrder`), activer `setPricingMode('wholesale')` si `editingOrder.is_wholesale` ou `GR-`.
+   - `resources/views/orders/index.blade.php` :
+     Afficher un badge `Gros` ambre à côté du numéro `#GR-XXXX` (Blade + rendu JS).
+
+
+================================================================================
+PARTIE 6 : OPTIMISATION DES PERFORMANCES & RÉACTIVITÉ (CACHE, INDEX SQL & DOM)
+================================================================================
+OBJET : Réduire drastiquement le temps de chargement initial et le délai de réponse
+        à chaque clic dans la Caisse (`/`), la Matrice des Tarifs (`/admin/prices`),
+        le Catalogue (`/admin/catalog`) et les requêtes SQL sur MySQL.
+================================================================================
+
+1. INDEXATION BASE DE DONNÉES MYSQL :
+   - Créer une migration `2026_12_17_000001_add_performance_indexes` (avec vérifications
+     `Schema::hasColumn` / `Schema::hasColumns`) pour ajouter les index SQL manquants :
+     - `orders` : index sur `order_date`, `status`, `payment_status`, `is_wholesale`,
+       `delivered_at`, `balance_amount`, `(status, order_date)` et `(is_wholesale, ticket_number)`.
+     - `order_items` : index sur `status`.
+     - `expenses` : index sur `expense_date`, `category`.
+     - `clients` : index sur `name`, `phone`, `credit`.
+     - `garment_items` : index sur `name`, `is_carpet`.
+   - Exécuter `php artisan migrate --force`.
+
+2. CACHE CATALOGUE JSON & INVALIDATION AUTOMATIQUE :
+   - Créer `app/Services/CatalogCacheService.php` :
+     - Méthode `getCheckoutCatalog()` : met en cache via `Cache::remember(..., 3600)`
+       une chaîne JSON (`json_encode(...)` puis `json_decode($json, false)` + `collect(...)`,
+       sans sérialiser d'objets PHP pour éviter `__PHP_Incomplete_Class` avec le driver `file`)
+       contenant les `services`, `targets`, `subcategories`, et `items` limités aux colonnes
+       utiles (`id, name, garment_target_id, garment_subcategory_id, pieces_count, image_path,
+       standard_weight, is_carpet, unit_type`) avec `servicePrices:garment_item_id,service_id,price,wholesale_price`
+       (sans charger les timestamps ni `garmentSubcategory` dupliqué sur chaque article).
+     - Méthode `getPosBootstrapCatalog()` : met également en cache JSON le catalogue préparé
+       pour `/api/pos/bootstrap`.
+     - Méthode `clear()` : oublie les deux clés de cache catalogue.
+   - Dans `app/Providers/AppServiceProvider::boot()` :
+     Enregistrer des hooks Eloquent `saved` et `deleted` sur `GarmentItem`, `GarmentTarget`,
+     `GarmentSubcategory`, `Service` et `ServicePrice` pour appeler automatiquement
+     `CatalogCacheService::clear()` dès qu'un article, service, catégorie ou prix est modifié.
+   - Brancher `CheckoutController::index()` sur `CatalogCacheService::getCheckoutCatalog()`
+     et `Api\PosApiController::bootstrap()` sur `CatalogCacheService::getPosBootstrapCatalog()`.
+
+3. CACHE DES IMAGES D'OPTIONS (RUBRIQUES) & EN-TÊTES HTTP :
+   - Dans `RubricsService` (ou le contrôleur gérant les rubriques si non refactoré) :
+     - Ajouter `getOptionImagePaths(array $rubrics, bool $cached = true): array` qui résout
+       et met en cache (`Cache::remember('paradou.option_image_paths', 3600, ...)`) le chemin
+       public relatif (`images/...`) de chaque couleur, motif, défaut et tache afin d'éviter
+       les centaines d'appels disque `file_exists()` à chaque ouverture de `/`.
+     - Invalider `paradou.option_image_paths` dans `saveRubric()`.
+   - Passer `$optionImagePaths` depuis `CheckoutController::index()` vers la vue des options
+     (`resources/views/checkout/partials/options-modal.blade.php` ou dans `checkout/index.blade.php`)
+     et remplacer la boucle de `file_exists()` par une simple lecture `$optionImagePaths[$type][$name] ?? ''`.
+   - Dans `CheckoutController::getOptionImage()` : ajouter l'en-tête HTTP
+     `->header('Cache-Control', 'public, max-age=86400')` pour que le navigateur garde les icônes en cache.
+
+4. OPTIMISATIONS FRONTEND (DOM & JAVASCRIPT) :
+   - `resources/views/checkout/index.blade.php` :
+     - Créer les index en mémoire `servicesById` et `subcategoriesById` (`new Map(...)`) pour des recherches `O(1)`.
+     - Dans `renderCatalog()` : construire toutes les cartes dans un `document.createDocumentFragment()`
+       puis insérer en une seule opération via `grid.replaceChildren(fragment)` (avec `img.decoding = "async"`).
+     - Dans `searchClients(term)` : ajouter un debounce de `150 ms` et un `AbortController`
+       pour annuler les requêtes réseau périmées lors de la saisie rapide.
+   - `resources/views/admin/prices/index.blade.php` :
+     - Ne rendre en HTML serveur que les lignes `<tr>` du 1er service actif (`$idx === 0`).
+     - Pour les autres onglets (`$idx > 0`), laisser `<tbody id="prices-tbody-{{ $service->id }}" data-rendered="0"></tbody>`
+       vide au chargement et passer les données compactes (`pricesCatalogItems`, `pricesServicesMeta`,
+       `pricesMatrix`, `itemWeightsMap`) en JSON pour générer les lignes paresseusement au premier
+       clic sur l'onglet (`ensureServiceRowsRendered(serviceId)` dans `switchServiceTab`).
+     - Conserver `itemWeightsMap[itemId]` synchronisé après `saveKiloWeight()` et `savePrice()`.
+   - `resources/views/admin/catalog/index.blade.php` :
+     - Alléger `itemsMap` en ne sérialisant que les champs nécessaires à la modale d'édition
+       (`id, name, garment_target_id, garment_subcategory_id, pieces_count, standard_weight, unit_type, is_carpet`)
+       sans dupliquer les relations ni les timestamps.
+
+--------------------------------------------------------------------------------
+VÉRIFICATION FINALE GLOBALE :
+--------------------------------------------------------------------------------
+1. `php artisan migrate --force`
+2. `php artisan cache:clear`
+3. `php artisan view:clear`
+4. `php artisan view:cache`
+5. `php artisan test`
+6. (Optionnel sur Laragon) Vérifier que `opcache.enable=1` est actif dans `php.ini` pour accélérer encore PHP en production locale.
+================================================================================

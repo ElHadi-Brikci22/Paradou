@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Coffee mug ring mark -->
+  <circle cx="80" cy="80" r="36" fill="#92400e" fill-opacity="0.15" stroke="#78350f" stroke-width="5"/>
+  <path d="M105 55 Q125 60 120 75" stroke="#78350f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="115" cy="98" r="3" fill="#78350f"/>
+</svg>

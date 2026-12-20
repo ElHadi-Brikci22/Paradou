@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Shirt collar -->
+  <path d="M40 50 L80 75 L120 50 L105 105 L80 85 L55 105 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Yellow grime ring along collar neckline -->
+  <path d="M48 55 Q80 85 112 55" stroke="#ca8a04" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <path d="M52 58 Q80 86 108 58" stroke="#854d0e" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>
+</svg>

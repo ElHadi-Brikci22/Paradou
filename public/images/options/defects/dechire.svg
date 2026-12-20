@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#3b82f6"/>
+  <!-- Deep tear with dark void and jagged edges -->
+  <path d="M45 40 L70 65 L55 85 L85 105 L60 120" stroke="#0f172a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M45 40 L70 65 L55 85 L85 105 L60 120" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Frayed white cross threads -->
+  <line x1="56" y1="58" x2="68" y2="52" stroke="#ffffff" stroke-width="1.5"/>
+  <line x1="62" y1="78" x2="74" y2="72" stroke="#ffffff" stroke-width="1.5"/>
+  <line x1="68" y1="96" x2="80" y2="92" stroke="#ffffff" stroke-width="1.5"/>
+</svg>

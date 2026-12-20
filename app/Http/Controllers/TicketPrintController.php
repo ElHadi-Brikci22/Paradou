@@ -100,6 +100,27 @@ class TicketPrintController extends Controller
         $itemsSummary = $tagsData['items_summary'];
         $totalOrderPieces = $tagsData['total_pieces'];
 
+        // Surcharge du nombre d'étiquettes à imprimer si le paramètre count ou qty est présent
+        $requestedCount = request('count') ? intval(request('count')) : (request('qty') ? intval(request('qty')) : null);
+        if ($requestedCount !== null && $requestedCount > 0) {
+            $tags = [];
+            for ($i = 0; $i < $requestedCount; $i++) {
+                $tags[] = [
+                    'index' => ($i + 1),
+                    'total_qty' => $requestedCount,
+                    'pieces_per_item' => 1,
+                    'is_multi_piece' => ($requestedCount > 1),
+                    'garment_name' => 'Article',
+                    'service_name' => 'Service',
+                    'colors' => [],
+                    'defects' => [],
+                    'stains' => [],
+                    'notes' => ''
+                ];
+            }
+            $totalOrderPieces = $requestedCount;
+        }
+
         return view('print.tags', compact('order', 'tags', 'itemsSummary', 'totalOrderPieces'));
     }
 

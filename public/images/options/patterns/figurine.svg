@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <g clip-path="url(#clip-fig)">
+    <clipPath id="clip-fig"><rect x="16" y="16" width="128" height="128" rx="14"/></clipPath>
+    <rect x="16" y="16" width="128" height="128" fill="#334155"/>
+    <!-- Graphic Emblem Print -->
+    <circle cx="80" cy="80" r="42" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+    <polygon points="80,50 90,72 114,75 96,91 101,114 80,102 59,114 64,91 46,75 70,72" fill="#fbbf24"/>
+  </g>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="none" stroke="#0f172a" stroke-opacity="0.1" stroke-width="2"/>
+</svg>

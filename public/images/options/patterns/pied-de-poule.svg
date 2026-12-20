@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <g clip-path="url(#clip-pdp)">
+    <clipPath id="clip-pdp"><rect x="16" y="16" width="128" height="128" rx="14"/></clipPath>
+    <rect x="16" y="16" width="128" height="128" fill="#ffffff"/>
+    <defs>
+      <pattern id="pdp-pat" width="32" height="32" patternUnits="userSpaceOnUse">
+        <polygon points="0,0 16,0 16,16 0,16" fill="#000000"/>
+        <polygon points="16,16 32,16 32,32 16,32" fill="#000000"/>
+        <polygon points="16,0 32,0 16,16" fill="#000000"/>
+        <polygon points="0,16 16,32 0,32" fill="#000000"/>
+      </pattern>
+    </defs>
+    <rect x="16" y="16" width="128" height="128" fill="url(#pdp-pat)"/>
+  </g>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="none" stroke="#0f172a" stroke-opacity="0.1" stroke-width="2"/>
+</svg>

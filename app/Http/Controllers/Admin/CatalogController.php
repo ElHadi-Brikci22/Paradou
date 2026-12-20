@@ -1,4 +1,12 @@
 <?php
+/**
+ * ============================================================================
+ * PARADOU POS - Gestion du Catalogue (Articles, Cibles & Catégories)
+ * ----------------------------------------------------------------------------
+ * Conçu et développé par : Hadi Brikci
+ * Copyright (c) 2026 Hadi Brikci. Tous droits réservés.
+ * ============================================================================
+ */
 
 namespace App\Http\Controllers\Admin;
 
@@ -41,6 +49,7 @@ class CatalogController extends Controller
             'name' => 'required|string|max:255',
             'garment_target_id' => 'required|exists:garment_targets,id',
             'garment_subcategory_id' => 'nullable|exists:garment_subcategories,id',
+            'pieces_count' => 'nullable|integer|min:1',
             'standard_weight' => 'nullable|numeric|min:0',
             'is_carpet' => 'nullable|boolean',
             'prices' => 'nullable|array',
@@ -58,27 +67,35 @@ class CatalogController extends Controller
             }
 
             $isCarpet = $request->boolean('is_carpet');
+            $piecesCount = isset($validated['pieces_count']) && intval($validated['pieces_count']) > 0 ? intval($validated['pieces_count']) : 1;
+
+            $targetId = $validated['garment_target_id'];
+            if (!empty($validated['garment_subcategory_id'])) {
+                $subcat = GarmentSubcategory::find($validated['garment_subcategory_id']);
+                if ($subcat) {
+                    $targetId = $subcat->garment_target_id;
+                }
+            }
 
             $item = GarmentItem::create([
                 'name' => $validated['name'],
-                'garment_target_id' => $validated['garment_target_id'],
+                'garment_target_id' => $targetId,
                 'garment_subcategory_id' => $validated['garment_subcategory_id'] ?? null,
+                'pieces_count' => $piecesCount,
                 'image_path' => $imagePath,
                 'standard_weight' => isset($validated['standard_weight']) && $validated['standard_weight'] !== '' ? floatval($validated['standard_weight']) : null,
                 'is_carpet' => $isCarpet,
                 'unit_type' => $isCarpet ? 'm2' : 'piece',
             ]);
 
-            if (!empty($validated['prices'])) {
-                foreach ($validated['prices'] as $serviceId => $priceVal) {
-                    if ($priceVal !== null && $priceVal !== '') {
-                        ServicePrice::create([
-                            'service_id' => $serviceId,
-                            'garment_item_id' => $item->id,
-                            'price' => floatval($priceVal)
-                        ]);
-                    }
-                }
+            $allServices = Service::all();
+            foreach ($allServices as $srv) {
+                $priceVal = $validated['prices'][$srv->id] ?? null;
+                $price = ($priceVal !== null && $priceVal !== '') ? floatval($priceVal) : 0.00;
+                ServicePrice::updateOrCreate(
+                    ['service_id' => $srv->id, 'garment_item_id' => $item->id],
+                    ['price' => $price]
+                );
             }
         });
 
@@ -96,6 +113,7 @@ class CatalogController extends Controller
             'name' => 'required|string|max:255',
             'garment_target_id' => 'required|exists:garment_targets,id',
             'garment_subcategory_id' => 'nullable|exists:garment_subcategories,id',
+            'pieces_count' => 'nullable|integer|min:1',
             'standard_weight' => 'nullable|numeric|min:0',
             'is_carpet' => 'nullable|boolean',
             'prices' => 'nullable|array',
@@ -105,11 +123,21 @@ class CatalogController extends Controller
 
         DB::transaction(function () use ($item, $validated, $request) {
             $isCarpet = $request->boolean('is_carpet');
+            $piecesCount = isset($validated['pieces_count']) && intval($validated['pieces_count']) > 0 ? intval($validated['pieces_count']) : 1;
+
+            $targetId = $validated['garment_target_id'];
+            if (!empty($validated['garment_subcategory_id'])) {
+                $subcat = GarmentSubcategory::find($validated['garment_subcategory_id']);
+                if ($subcat) {
+                    $targetId = $subcat->garment_target_id;
+                }
+            }
 
             $item->update([
                 'name' => $validated['name'],
-                'garment_target_id' => $validated['garment_target_id'],
+                'garment_target_id' => $targetId,
                 'garment_subcategory_id' => $validated['garment_subcategory_id'] ?? null,
+                'pieces_count' => $piecesCount,
                 'standard_weight' => isset($validated['standard_weight']) && $validated['standard_weight'] !== '' ? floatval($validated['standard_weight']) : null,
                 'is_carpet' => $isCarpet,
                 'unit_type' => $isCarpet ? 'm2' : 'piece',
@@ -126,20 +154,21 @@ class CatalogController extends Controller
                 $item->update(['image_path' => 'images/catalog/' . $filename]);
             }
 
-            // Sync prices
-            if (isset($validated['prices'])) {
-                foreach ($validated['prices'] as $serviceId => $priceVal) {
-                    if ($priceVal !== null && $priceVal !== '') {
-                        ServicePrice::updateOrCreate(
-                            ['service_id' => $serviceId, 'garment_item_id' => $item->id],
-                            ['price' => floatval($priceVal)]
-                        );
-                    } else {
-                        // Delete if price is set to empty
-                        ServicePrice::where('service_id', $serviceId)
-                            ->where('garment_item_id', $item->id)
-                            ->delete();
-                    }
+            // Sync prices for all services
+            $allServices = Service::all();
+            foreach ($allServices as $srv) {
+                if (isset($validated['prices']) && array_key_exists($srv->id, $validated['prices'])) {
+                    $priceVal = $validated['prices'][$srv->id];
+                    $price = ($priceVal !== null && $priceVal !== '') ? floatval($priceVal) : 0.00;
+                    ServicePrice::updateOrCreate(
+                        ['service_id' => $srv->id, 'garment_item_id' => $item->id],
+                        ['price' => $price]
+                    );
+                } else {
+                    ServicePrice::firstOrCreate(
+                        ['service_id' => $srv->id, 'garment_item_id' => $item->id],
+                        ['price' => 0.00]
+                    );
                 }
             }
         });
@@ -291,6 +320,9 @@ class CatalogController extends Controller
             'name' => $validated['name'],
             'garment_target_id' => $validated['garment_target_id'],
         ]);
+
+        GarmentItem::where('garment_subcategory_id', $subcategory->id)
+            ->update(['garment_target_id' => $validated['garment_target_id']]);
 
         if (isset($validated['sort_order']) && intval($validated['sort_order']) > 0) {
             $scope = GarmentSubcategory::where('garment_target_id', $validated['garment_target_id']);

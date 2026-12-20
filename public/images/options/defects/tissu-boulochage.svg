@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#64748b"/>
+  <!-- Fuzzy lint balls -->
+  <g fill="#94a3b8" stroke="#475569" stroke-width="1.5">
+    <circle cx="45" cy="45" r="7"/><circle cx="80" cy="40" r="5"/><circle cx="115" cy="50" r="8"/>
+    <circle cx="60" cy="75" r="9"/><circle cx="95" cy="80" r="6"/><circle cx="125" cy="85" r="7"/>
+    <circle cx="40" cy="110" r="6"/><circle cx="75" cy="115" r="8"/><circle cx="110" cy="118" r="7"/>
+  </g>
+</svg>

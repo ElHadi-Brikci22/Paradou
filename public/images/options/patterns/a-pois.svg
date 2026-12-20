@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <g clip-path="url(#clip-pois)">
+    <clipPath id="clip-pois"><rect x="16" y="16" width="128" height="128" rx="14"/></clipPath>
+    <rect x="16" y="16" width="128" height="128" fill="#0f172a"/>
+    <defs>
+      <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+        <circle cx="14" cy="14" r="6" fill="#ffffff"/>
+      </pattern>
+    </defs>
+    <rect x="16" y="16" width="128" height="128" fill="url(#dots)"/>
+  </g>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="none" stroke="#0f172a" stroke-opacity="0.1" stroke-width="2"/>
+</svg>

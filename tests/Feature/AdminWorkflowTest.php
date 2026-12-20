@@ -282,6 +282,31 @@ class AdminWorkflowTest extends TestCase
             'id' => $this->service->id,
             'price' => 600
         ]);
+
+        // Bulk update prices
+        $bulkResponse = $this->actingAs($this->admin)->postJson(route('admin.prices.bulk-update'), [
+            'service_id' => $this->service->id,
+            'items' => [
+                [
+                    'garment_item_id' => $this->item->id,
+                    'price' => 800,
+                    'wholesale_price' => 650,
+                    'standard_weight' => 2.0
+                ]
+            ]
+        ]);
+        $bulkResponse->assertStatus(200);
+        $bulkResponse->assertJsonFragment(['success' => true, 'updated_count' => 1]);
+        $this->assertDatabaseHas('service_prices', [
+            'garment_item_id' => $this->item->id,
+            'service_id' => $this->service->id,
+            'price' => 800,
+            'wholesale_price' => 650
+        ]);
+        $this->assertDatabaseHas('garment_items', [
+            'id' => $this->item->id,
+            'standard_weight' => 2.0
+        ]);
     }
 
     public function test_admin_can_manage_rubrics(): void

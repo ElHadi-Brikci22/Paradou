@@ -99,18 +99,86 @@
 
         <!-- Tab 1: Articles & Prices -->
         <div id="main-tab-content-items" class="main-tab-content space-y-4 {{ $activeMainTab === 'items' ? '' : 'hidden' }}">
-            <!-- Sub-navigation Tabs (Targets/Categories Filter) -->
-            <div class="flex items-center space-x-2 overflow-x-auto pb-2 border-b border-slate-800">
-                <button onclick="filterTarget('all')" id="target-tab-all"
-                        class="target-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 border border-slate-700/50 transition-all cursor-pointer tab-btn-active">
-                    Tous
-                </button>
-                @foreach($targets as $target)
-                    <button onclick="filterTarget('{{ $target->id }}')" id="target-tab-{{ $target->id }}"
-                            class="target-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 border border-slate-700/50 transition-all cursor-pointer">
-                        {{ $target->name }}
-                    </button>
-                @endforeach
+            <!-- Filter Controls Bar (Search by Name, Category, Subcategory, Service) -->
+            <div class="catalog-card p-4 rounded-2xl border border-slate-700/50 shadow-lg space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <!-- 1. Search by Name -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">🔍 Recherche par Nom</label>
+                        <div class="relative">
+                            <input type="text" id="catalog-filter-name" oninput="applyCatalogFilters()" placeholder="Ex: Chemise, Robe, Couette..."
+                                   class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                            <svg class="h-4 w-4 text-slate-500 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 2. Filter by Category / Target -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">🏷️ Catégorie</label>
+                        <select id="catalog-filter-target" onchange="onFilterTargetSelectChange()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                            <option value="all">Toutes les catégories</option>
+                            @foreach($targets as $target)
+                                <option value="{{ $target->id }}">{{ $target->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- 3. Filter by Subcategory -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">📁 Sous-Catégorie</label>
+                        <select id="catalog-filter-subcategory" onchange="applyCatalogFilters()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                            <option value="all">Toutes les sous-catégories</option>
+                            @foreach($subcategories as $subcat)
+                                <option value="{{ $subcat->id }}" data-target-id="{{ $subcat->garment_target_id }}">
+                                    {{ $subcat->garmentTarget ? $subcat->garmentTarget->name . ' - ' : '' }}{{ $subcat->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- 4. Filter by Service -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">⚡ Service</label>
+                        <select id="catalog-filter-service" onchange="applyCatalogFilters()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors">
+                            <option value="all">Tous les services</option>
+                            @foreach($services as $service)
+                                <option value="{{ $service->id }}">{{ $service->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sub-navigation Category Quick Tabs & Summary Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center space-x-1.5 overflow-x-auto py-0.5 no-scrollbar">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-1">Accès rapide :</span>
+                        <button onclick="filterTarget('all')" id="target-tab-all"
+                                class="target-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 border border-slate-700/50 transition-all cursor-pointer tab-btn-active">
+                            Tous
+                        </button>
+                        @foreach($targets as $target)
+                            <button onclick="filterTarget('{{ $target->id }}')" id="target-tab-{{ $target->id }}"
+                                    class="target-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 border border-slate-700/50 transition-all cursor-pointer">
+                                {{ $target->name }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="flex items-center space-x-3 text-xs">
+                        <span id="catalog-filter-counter" class="text-slate-400 font-mono font-bold text-[11px] bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                            Affichage de {{ count($items) }} articles
+                        </span>
+                        <button type="button" onclick="resetCatalogFilters()" 
+                                class="text-indigo-400 hover:text-indigo-300 font-bold transition-colors cursor-pointer text-[11px] flex items-center space-x-1">
+                            <span>🔄 Réinitialiser</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Table -->
@@ -122,6 +190,7 @@
                                 <th class="py-3.5 px-6">Nom de l'article</th>
                                 <th class="py-3.5 px-4">Catégorie</th>
                                 <th class="py-3.5 px-4">Sous-Catégorie</th>
+                                <th class="py-3.5 px-3 text-center font-display font-medium text-indigo-300">Pièces (Cintres)</th>
                                 <th class="py-3.5 px-3 text-center font-display font-medium text-amber-400">Poids std (g)</th>
                                 @foreach($services as $service)
                                     <th class="py-3.5 px-3 text-center font-display font-medium">{{ $service->name }}</th>
@@ -133,18 +202,28 @@
                             @foreach($items as $item)
                                 @php
                                     $itemPrices = [];
+                                    $itemServices = [];
                                     foreach($item->servicePrices as $sp) {
                                         $itemPrices[$sp->service_id] = $sp->price;
+                                        $itemServices[] = $sp->service_id;
                                     }
+                                    $servicesAttr = implode(',', $itemServices);
                                 @endphp
-                                <tr onclick="handleItemRowClick(event, {{ $item->id }})" class="hover:bg-slate-800/40 transition-colors cursor-pointer group catalog-row" data-target-id="{{ $item->garment_target_id }}" data-subcategory-id="{{ $item->garment_subcategory_id }}">
+                                <tr onclick="handleItemRowClick(event, {{ $item->id }})" 
+                                    class="hover:bg-slate-800/40 transition-colors cursor-pointer group catalog-row" 
+                                    data-name="{{ mb_strtolower($item->name) }}"
+                                    data-target-id="{{ $item->garment_target_id }}" 
+                                    data-subcategory-id="{{ $item->garment_subcategory_id ?: '' }}"
+                                    data-services="{{ $servicesAttr }}">
                                      <td class="py-3 px-6 font-bold text-slate-100 uppercase">
                                          <div class="flex items-center space-x-3">
                                              @if($item->image_path)
-                                                 <img src="{{ asset($item->image_path) }}" class="h-8 w-8 rounded-lg object-cover border border-slate-700/50" alt="{{ $item->name }}">
+                                                 <div class="h-9 w-9 rounded-lg bg-white p-0.5 flex items-center justify-center border border-slate-600/50 shrink-0 shadow-xs">
+                                                     <img src="{{ asset($item->image_path) }}" class="h-full w-full object-contain" alt="{{ $item->name }}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\'text-xs\'>👕</span>'">
+                                                 </div>
                                              @else
-                                                 <div class="h-8 w-8 rounded-lg bg-slate-800 border border-slate-700/50 flex items-center justify-center text-slate-500 text-[10px] font-bold">
-                                                     N/A
+                                                 <div class="h-9 w-9 rounded-lg bg-white border border-slate-600/50 flex items-center justify-center text-slate-500 text-[10px] font-bold shrink-0 shadow-xs">
+                                                     👕
                                                  </div>
                                              @endif
                                              <div class="flex items-center space-x-2">
@@ -170,6 +249,11 @@
                                         @else
                                             <span class="text-slate-600 font-mono text-[10px]">-</span>
                                         @endif
+                                    </td>
+                                    <td class="py-3 px-3 text-center font-mono">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ ($item->pieces_count ?: 1) > 1 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700' }}">
+                                            🏷️ {{ $item->pieces_count ?: 1 }} {{ ($item->pieces_count ?: 1) > 1 ? 'pcs' : 'pc' }}
+                                        </span>
                                     </td>
                                     <td class="py-3 px-3 text-center font-mono">
                                         @if($item->standard_weight)
@@ -470,7 +554,7 @@
 
             <div>
                 <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Sous-Catégorie</label>
-                <select id="catalog-item-subcategory" name="garment_subcategory_id"
+                <select id="catalog-item-subcategory" name="garment_subcategory_id" onchange="onCatalogSubcategoryChange()"
                         class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
                     <option value="">-- Aucune sous-catégorie --</option>
                     @foreach($subcategories as $sub)
@@ -478,6 +562,13 @@
                     @endforeach
                 </select>
                 <p class="text-[10px] text-slate-500 mt-1">Filtrée selon la catégorie choisie (Optionnel).</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Nombre de pièces physiques (Nbr d'étiquettes cintres) *</label>
+                <input type="number" id="catalog-item-pieces-count" name="pieces_count" min="1" step="1" value="1" placeholder="Ex: 1 (par défaut), 2 (costume 2 pcs), 3..." 
+                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-indigo-300 font-mono font-bold focus:outline-none focus:border-indigo-500">
+                <p class="text-[10px] text-slate-500 mt-1">Nombre d'étiquettes cintres imprimées automatiquement pour cet article (ex: 2 pour un costume 2 pièces, 3 pour un ensemble 3 pièces).</p>
             </div>
 
             <div>
@@ -700,26 +791,111 @@
         window.history.pushState({ path: newUrl }, '', newUrl);
     };
 
-    // 2. Articles Filters
+    // 2. Articles Multi-Criteria Filters (Name, Category, Subcategory, Service)
     window.filterTarget = function(targetId) {
-        activeFilter = targetId;
+        const targetSelect = document.getElementById('catalog-filter-target');
+        if (targetSelect) {
+            targetSelect.value = targetId;
+        }
+        onFilterTargetSelectChange();
+    };
 
-        // Manage active classes on pills
+    window.onFilterTargetSelectChange = function() {
+        const targetVal = document.getElementById('catalog-filter-target').value;
+        const subcatSelect = document.getElementById('catalog-filter-subcategory');
+        
+        // Synchronize pills active style
         document.querySelectorAll('.target-tab').forEach(btn => {
             btn.classList.remove('tab-btn-active');
         });
-        const activeTab = document.getElementById(`target-tab-${targetId}`);
-        if(activeTab) activeTab.classList.add('tab-btn-active');
+        const activeTab = document.getElementById(`target-tab-${targetVal}`);
+        if (activeTab) activeTab.classList.add('tab-btn-active');
 
-        // Filter table rows
-        document.querySelectorAll('.catalog-row').forEach(row => {
-            const rowTargetId = row.getAttribute('data-target-id');
-            if (targetId === 'all' || rowTargetId === targetId) {
+        // Filter subcategories dropdown based on selected target
+        if (subcatSelect) {
+            Array.from(subcatSelect.options).forEach(opt => {
+                if (opt.value === 'all') {
+                    opt.hidden = false;
+                } else {
+                    const subTargetId = opt.getAttribute('data-target-id');
+                    if (targetVal === 'all' || subTargetId === targetVal) {
+                        opt.hidden = false;
+                    } else {
+                        opt.hidden = true;
+                    }
+                }
+            });
+            const selectedOpt = subcatSelect.options[subcatSelect.selectedIndex];
+            if (selectedOpt && selectedOpt.hidden) {
+                subcatSelect.value = 'all';
+            }
+        }
+
+        applyCatalogFilters();
+    };
+
+    window.applyCatalogFilters = function() {
+        const searchInput = document.getElementById('catalog-filter-name');
+        const targetSelect = document.getElementById('catalog-filter-target');
+        const subcatSelect = document.getElementById('catalog-filter-subcategory');
+        const serviceSelect = document.getElementById('catalog-filter-service');
+
+        const searchVal = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const targetVal = targetSelect ? targetSelect.value : 'all';
+        const subcatVal = subcatSelect ? subcatSelect.value : 'all';
+        const serviceVal = serviceSelect ? serviceSelect.value : 'all';
+
+        let visibleCount = 0;
+        const rows = document.querySelectorAll('.catalog-row');
+
+        rows.forEach(row => {
+            const name = (row.getAttribute('data-name') || '').toLowerCase();
+            const targetId = row.getAttribute('data-target-id') || '';
+            const subcatId = row.getAttribute('data-subcategory-id') || '';
+            const serviceIds = (row.getAttribute('data-services') || '').split(',');
+
+            let match = true;
+
+            // Search by name
+            if (searchVal && !name.includes(searchVal)) {
+                match = false;
+            }
+
+            // Filter by target / category
+            if (match && targetVal !== 'all' && targetId !== targetVal) {
+                match = false;
+            }
+
+            // Filter by subcategory
+            if (match && subcatVal !== 'all' && subcatId !== subcatVal) {
+                match = false;
+            }
+
+            // Filter by service
+            if (match && serviceVal !== 'all' && !serviceIds.includes(serviceVal)) {
+                match = false;
+            }
+
+            if (match) {
                 row.classList.remove('hidden');
+                visibleCount++;
             } else {
                 row.classList.add('hidden');
             }
         });
+
+        const counter = document.getElementById('catalog-filter-counter');
+        if (counter) {
+            counter.textContent = `Affichage de ${visibleCount} sur ${rows.length} articles`;
+        }
+    };
+
+    window.resetCatalogFilters = function() {
+        if (document.getElementById('catalog-filter-name')) document.getElementById('catalog-filter-name').value = '';
+        if (document.getElementById('catalog-filter-target')) document.getElementById('catalog-filter-target').value = 'all';
+        if (document.getElementById('catalog-filter-subcategory')) document.getElementById('catalog-filter-subcategory').value = 'all';
+        if (document.getElementById('catalog-filter-service')) document.getElementById('catalog-filter-service').value = 'all';
+        onFilterTargetSelectChange();
     };
 
     // 3. Subcategories Filter by Target
@@ -770,6 +946,19 @@
         }
     };
 
+    window.onCatalogSubcategoryChange = function() {
+        const targetSelect = document.getElementById('catalog-item-target');
+        const subcatSelect = document.getElementById('catalog-item-subcategory');
+        if (!targetSelect || !subcatSelect) return;
+        const selectedOpt = subcatSelect.options[subcatSelect.selectedIndex];
+        if (selectedOpt && selectedOpt.value) {
+            const parentTargetId = selectedOpt.getAttribute('data-target-id');
+            if (parentTargetId) {
+                targetSelect.value = parentTargetId;
+            }
+        }
+    };
+
     // ================= ARTICLES MODAL =================
     window.openAddCatalogModal = function() {
         document.getElementById('modal-title').textContent = "Nouvel Article";
@@ -780,6 +969,7 @@
         document.getElementById('catalog-item-target').value = "";
         document.getElementById('catalog-item-subcategory').value = "";
         onCatalogTargetChange();
+        document.getElementById('catalog-item-pieces-count').value = 1;
         document.getElementById('catalog-item-weight').value = "";
         document.getElementById('catalog-item-image').value = "";
         document.getElementById('catalog-item-is-carpet').checked = false;
@@ -799,10 +989,13 @@
         document.getElementById('catalog-item-name').value = item.name;
         document.getElementById('catalog-item-target').value = item.garment_target_id || "";
         onCatalogTargetChange(item.garment_subcategory_id || "");
+        document.getElementById('catalog-item-pieces-count').value = item.pieces_count ? parseInt(item.pieces_count) : 1;
         document.getElementById('catalog-item-weight').value = item.standard_weight ? parseFloat(item.standard_weight) : "";
         document.getElementById('catalog-item-image').value = "";
 
-        const isCarpet = Boolean(item.is_carpet || item.unit_type === 'm2' || (item.name && (item.name.toLowerCase().includes('tapis') || item.name.toLowerCase().includes('m²'))));
+        const itemName = (item.name || '').toLowerCase();
+        const isExcluded = itemName.includes('lit') || itemName.includes('bain') || itemName.includes('prier') || itemName.includes('prière') || itemName.includes('decent') || itemName.includes('descend') || (item.unit_type === 'piece' && !item.is_carpet);
+        const isCarpet = !isExcluded && Boolean(item.is_carpet || item.unit_type === 'm2' || (item.name && (item.name.toLowerCase().includes('tapis') || item.name.toLowerCase().includes('m²'))));
         document.getElementById('catalog-item-is-carpet').checked = isCarpet;
 
         @foreach($services as $service)
@@ -893,14 +1086,29 @@
     const targetsMap = @json($targets->keyBy('id'));
     const subcategoriesMap = @json($subcategories->keyBy('id'));
     const servicesMap = @json($services->keyBy('id'));
-    const itemsMap = @json($items->keyBy('id'));
-    const itemPricesMap = {};
-    @foreach($items as $it)
-        itemPricesMap[{{ $it->id }}] = {};
-        @foreach($it->servicePrices as $sp)
-            itemPricesMap[{{ $it->id }}]['{{ $sp->service_id }}'] = {{ $sp->price }};
-        @endforeach
-    @endforeach
+    @php
+        $compactItemsMap = [];
+        $itemPricesMap = [];
+        foreach ($items as $it) {
+            $compactItemsMap[$it->id] = [
+                'id' => $it->id,
+                'name' => $it->name,
+                'garment_target_id' => $it->garment_target_id,
+                'garment_subcategory_id' => $it->garment_subcategory_id,
+                'pieces_count' => $it->pieces_count,
+                'standard_weight' => $it->standard_weight,
+                'unit_type' => $it->unit_type,
+                'is_carpet' => (bool) $it->is_carpet,
+            ];
+            $pricesByService = [];
+            foreach ($it->servicePrices as $sp) {
+                $pricesByService[(string) $sp->service_id] = floatval($sp->price);
+            }
+            $itemPricesMap[$it->id] = $pricesByService;
+        }
+    @endphp
+    const itemsMap = @json($compactItemsMap);
+    const itemPricesMap = @json($itemPricesMap);
 
     window.handleItemRowClick = function(event, itemId) {
         if (event.target.closest('button, a, input, select, form')) {

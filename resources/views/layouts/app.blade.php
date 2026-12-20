@@ -1,3 +1,11 @@
+{{--
+  ============================================================================
+  PARADOU POS - Système de Caisse & Gestion Pressing
+  ----------------------------------------------------------------------------
+  Conçu, développé et maintenu par : Hadi Brikci
+  Copyright (c) 2026 Hadi Brikci. Tous droits réservés.
+  ============================================================================
+--}}
 <!DOCTYPE html>
 <html lang="fr" class="h-full bg-slate-900 text-slate-100" translate="no">
 <head>
@@ -162,6 +170,16 @@
         }
         .theme-light #cart-items-container {
             background-color: #f1f5f9 !important;
+            scrollbar-color: rgba(99, 102, 241, 0.5) #e2e8f0;
+        }
+        .theme-light #cart-items-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .theme-light #cart-items-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+        }
+        .theme-light #cart-items-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         .theme-light #cart-items-container > div {
             background-color: #ffffff !important;
@@ -253,10 +271,49 @@
         #ticket-preview-modal .overflow-y-auto::-webkit-scrollbar-thumb:hover {
             background: #64748b;
         }
-        .theme-light #options-modal .option-badge:not(.bg-indigo-600) {
+        .theme-light #options-modal .option-badge:not(.bg-indigo-600):not(.bg-rose-600):not(.bg-amber-600):not([data-color-btn="true"]) {
             background-color: #f1f5f9 !important;
             color: #334155 !important;
             border-color: #cbd5e1 !important;
+        }
+        .theme-light #options-modal .bg-slate-900,
+        .theme-light #options-modal .bg-slate-900\/70,
+        .theme-light #options-modal .bg-slate-900\/80 {
+            background-color: #f8fafc !important;
+        }
+        .theme-light #options-modal .border-slate-700,
+        .theme-light #options-modal .border-slate-700\/80,
+        .theme-light #options-modal .border-slate-700\/60,
+        .theme-light #options-modal .border-slate-800 {
+            border-color: #e2e8f0 !important;
+        }
+        .theme-light #options-modal .text-white {
+            color: #0f172a !important;
+        }
+        .theme-light #options-modal #opt-btn-prev {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+        }
+        .theme-light #options-modal #opt-btn-quick-add {
+            background-color: #e0e7ff !important;
+            color: #3730a3 !important;
+            border-color: #c7d2fe !important;
+        }
+        .theme-light #options-modal #modal-notes-input {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+        .theme-light #options-modal .opt-step-tab.bg-slate-900\/60 {
+            background-color: #f1f5f9 !important;
+            color: #64748b !important;
+            border-color: #cbd5e1 !important;
+        }
+        .theme-light #options-modal .opt-step-tab.bg-emerald-950\/60 {
+            background-color: #ecfdf5 !important;
+            color: #047857 !important;
+            border-color: #a7f3d0 !important;
         }
 
         /* Order follow-up table */
@@ -314,6 +371,27 @@
         .theme-light .absolute.bg-slate-800 a:hover {
             background-color: #f1f5f9 !important;
             color: #0f172a !important;
+        }
+
+        /* Footer light theme */
+        .theme-light footer {
+            background-color: #ffffff !important;
+            border-top: 1px solid #e2e8f0 !important;
+            color: #64748b !important;
+        }
+        .theme-light footer .text-slate-200,
+        .theme-light footer .text-slate-300 {
+            color: #0f172a !important;
+        }
+        .theme-light footer .text-slate-400,
+        .theme-light footer .text-slate-500 {
+            color: #64748b !important;
+        }
+        .theme-light footer .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        .theme-light footer .text-indigo-400 {
+            color: #4f46e5 !important;
         }
     </style>
     @yield('styles')
@@ -373,6 +451,9 @@
                             <a href="{{ route('admin.rubrics.index') }}" class="block px-4 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/50 transition-colors uppercase font-display border-t border-slate-700/30">
                                 Rubriques (Dicos)
                             </a>
+                            <button type="button" onclick="openTicketSettingsModal()" class="w-full text-left block px-4 py-2 text-xs font-bold text-amber-400 hover:text-white hover:bg-slate-700/50 transition-colors uppercase font-display border-t border-slate-700/30 cursor-pointer">
+                                ⚙️ Conditions Reçu
+                            </button>
                             <button type="button" onclick="openGlobalBackupModal()" class="w-full text-left block px-4 py-2 text-xs font-bold text-indigo-400 hover:text-white hover:bg-slate-700/50 transition-colors uppercase font-display border-t border-slate-700/30 cursor-pointer">
                                 💾 Sauvegardes Base
                             </button>
@@ -465,6 +546,38 @@
     <main class="flex-1 flex overflow-hidden bg-slate-900">
         @yield('content')
     </main>
+
+    <!-- Footer / Copyright Hadi Brikci -->
+    <footer class="bg-slate-950/90 border-t border-slate-800/80 px-4 py-1.5 flex flex-wrap items-center justify-between text-[11px] text-slate-400 shrink-0 select-none z-10 gap-y-1">
+        <div class="flex items-center space-x-2">
+            <span class="font-bold text-slate-200 tracking-wide">PARADOU POS</span>
+            <span class="text-slate-600 hidden sm:inline">•</span>
+            <span class="text-slate-400 hidden sm:inline">Système Tactile & Gestion</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-slate-500 font-mono text-[10px]">v2026</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>© {{ date('Y') }} Tous droits réservés</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-slate-300 font-medium">Créé et développé par <strong class="text-indigo-400 font-bold tracking-wide">Hadi Brikci</strong></span>
+            <span class="text-slate-600">•</span>
+            <span class="inline-flex items-center space-x-1 text-slate-300 font-mono">
+                <svg class="h-3 w-3 text-emerald-400 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <a href="tel:0659219309" class="hover:text-emerald-400 transition-colors">0659219309</a>
+                <span class="text-slate-600">/</span>
+                <a href="tel:0775794463" class="hover:text-emerald-400 transition-colors">0775794463</a>
+            </span>
+            <span class="text-slate-600">•</span>
+            <span class="inline-flex items-center space-x-1 text-slate-300">
+                <svg class="h-3 w-3 text-indigo-400 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <a href="mailto:hadibrikci@yahoo.com" class="hover:text-indigo-400 transition-colors">hadibrikci@yahoo.com</a>
+            </span>
+        </div>
+    </footer>
 
     <!-- JavaScript Clock -->
     <script>
@@ -565,6 +678,8 @@
             return {
                 receiptPrinter: '',
                 tagPrinter: '',
+                tagFormat: 'standard',
+                tagTopOffset: 2,
                 autoPrintReceipt: true,
                 autoPrintTags: true
             };
@@ -599,6 +714,8 @@
             const tagSelect = document.getElementById('cfg-printer-tags');
             const autoReceipt = document.getElementById('cfg-autoprint-receipt');
             const autoTags = document.getElementById('cfg-autoprint-tags');
+            const tagOffsetInput = document.getElementById('cfg-tag-top-offset');
+            const tagFormatSelect = document.getElementById('cfg-tag-format');
             const banner = document.getElementById('printer-env-banner');
             
             if (!modal) return;
@@ -606,8 +723,10 @@
             // Load saved settings
             let cfg = await getMergedPrinterConfig();
 
-            if (autoReceipt) autoReceipt.checked = cfg.autoPrintReceipt !== false;
-            if (autoTags) autoTags.checked = cfg.autoPrintTags !== false;
+            if (tagFormatSelect) tagFormatSelect.value = cfg.tagFormat || 'standard';
+            if (tagOffsetInput) tagOffsetInput.value = cfg.tagTopOffset !== undefined ? cfg.tagTopOffset : ((cfg.tagFormat === 'compact') ? 5 : 2);
+            const tagPrintModeSelect = document.getElementById('cfg-tag-print-mode');
+            if (tagPrintModeSelect) tagPrintModeSelect.value = cfg.tagPrintMode || 'prompt';
 
             // Reset dropdowns
             receiptSelect.innerHTML = '<option value="">-- Imprimante par défaut de Windows --</option>';
@@ -664,12 +783,18 @@
         async function savePrinterConfig() {
             const receiptPrinter = document.getElementById('cfg-printer-receipt').value;
             const tagPrinter = document.getElementById('cfg-printer-tags').value;
+            const tagFormat = document.getElementById('cfg-tag-format')?.value || 'standard';
             const autoPrintReceipt = document.getElementById('cfg-autoprint-receipt').checked;
             const autoPrintTags = document.getElementById('cfg-autoprint-tags').checked;
+            const tagTopOffset = parseInt(document.getElementById('cfg-tag-top-offset')?.value || 2);
+            const tagPrintMode = document.getElementById('cfg-tag-print-mode')?.value || 'prompt';
 
             const cfg = {
                 receiptPrinter,
                 tagPrinter,
+                tagFormat,
+                tagTopOffset,
+                tagPrintMode,
                 autoPrintReceipt,
                 autoPrintTags
             };
@@ -710,21 +835,26 @@
                     + '<p style="font-size: 11px; margin: 0;">Imprimante dédiée aux Factures & Reçus Clients 80mm.</p>'
                     + '</div>';
             } else {
-                testHtml = '<div style="font-family: Arial, sans-serif; width: 72mm; padding: 6px; font-size: 12px; text-align: center; color: #000;">'
-                    + '<div style="border: 2px solid #000; padding: 6px; border-radius: 4px;">'
-                    + '<div style="font-size: 10px; font-weight: bold; text-transform: uppercase;">PARADOU - ÉTIQUETTE CINTRE</div>'
-                    + '<div style="background:#000; color:#fff; font-size: 28px; font-weight: 900; margin: 3px 0; padding: 2px 0; border-radius: 3px;">#TEST</div>'
-                    + '<div style="border-top: 1px dashed #000; margin: 5px 0;"></div>'
-                    + '<p style="margin: 2px 0; font-weight: 900; font-size: 12px;">1x COSTUME 2 PIÈCES</p>'
-                    + '<p style="margin: 2px 0; font-size: 10px; font-weight: bold;">PRESSING | Nbr Pieces=2</p>'
-                    + '<div style="border-top: 1px dashed #000; margin: 5px 0;"></div>'
-                    + '<p style="font-size: 10px; margin: 0; font-weight: bold;">TEST OK : 1 SEUL TICKET ADAPTÉ</p>'
+                const format = document.getElementById('cfg-tag-format')?.value || cfg.tagFormat || 'standard';
+                const isCompact = format === 'compact' || format === '45x20' || format === '40x20';
+                const defaultOffset = isCompact ? 5 : 2;
+                const offset = parseInt(document.getElementById('cfg-tag-top-offset')?.value || cfg.tagTopOffset || defaultOffset);
+                const tagWidth = isCompact ? '40mm' : '45mm';
+                const tagHeight = isCompact ? '20mm' : '34mm';
+                const cardHeight = isCompact ? 'calc(20mm - ' + offset + 'mm - 0.5mm)' : 'calc(34mm - ' + offset + 'mm - 2mm)';
+                const cardBorder = isCompact ? 'none' : '2px solid #000';
+                const fontSize = isCompact ? '25px' : '26px';
+                const wrapperWidth = isCompact ? '39mm' : '43mm';
+                testHtml = '<style>@page { size: ' + tagWidth + ' ' + tagHeight + '; margin: 0; } html, body { width: ' + tagWidth + '; height: ' + tagHeight + '; margin: 0; overflow: hidden; }</style><div style="font-family: Arial, sans-serif; width: ' + wrapperWidth + '; margin: 0 auto; padding-top: ' + offset + 'mm; padding-left: 0.5mm; padding-right: 0.5mm; text-align: center; color: #000; background: #fff;">'
+                    + '<div style="border: ' + cardBorder + '; padding: 1px; background: #fff; color: #000; height: ' + cardHeight + '; display: flex; flex-direction: column; justify-content: space-between;">'
+                    + '<div style="font-size: ' + fontSize + '; font-weight: 900; letter-spacing: 2px; margin: auto 0;">#TEST</div>'
+                    + '<div style="font-size: 7.5px; font-weight: bold; border-top: 1px dashed #000; padding-top: 1px;">OK (' + (targetPrinter || 'Défaut') + ')</div>'
                     + '</div></div>';
             }
 
             if (window.posDesktop && typeof window.posDesktop.silentPrint === 'function') {
                 try {
-                    const res = await window.posDesktop.silentPrint(testHtml, targetPrinter);
+                    const res = await window.posDesktop.silentPrint(testHtml, targetPrinter, { singlePage: role === 'tags' });
                     if (res && res.success === false) {
                         showAppAlert(`Échec du test : ${res.error || 'Erreur inconnue'}`, "error", "Erreur d'impression");
                     } else {
@@ -745,24 +875,123 @@
             }
         }
 
+        let pendingTagPrintInfo = null;
+
+        function promptTagCountAndPrint(orderId, defaultCount = 1, onDoneCallback = null) {
+            pendingTagPrintInfo = { orderId, onDoneCallback };
+            const modal = document.getElementById('pos-tag-count-modal');
+            const input = document.getElementById('modal-tag-count-input');
+            if (input) {
+                input.value = Math.max(1, parseInt(defaultCount || 1, 10));
+            }
+            updateTagCountBtnText();
+            if (modal) {
+                modal.style.display = 'flex';
+                setTimeout(() => { 
+                    if (input) { 
+                        input.focus(); 
+                        input.select(); 
+                    } 
+                }, 100);
+            }
+        }
+
+        function closeTagCountModal(runCallback = true) {
+            const modal = document.getElementById('pos-tag-count-modal');
+            if (modal) modal.style.display = 'none';
+            if (pendingTagPrintInfo && pendingTagPrintInfo.onDoneCallback && runCallback) {
+                const cb = pendingTagPrintInfo.onDoneCallback;
+                pendingTagPrintInfo = null;
+                cb();
+            } else {
+                pendingTagPrintInfo = null;
+            }
+        }
+
+        function setModalTagCount(val) {
+            const input = document.getElementById('modal-tag-count-input');
+            if (input) {
+                input.value = Math.max(1, parseInt(val || 1, 10));
+                updateTagCountBtnText();
+            }
+        }
+
+        function adjustModalTagCount(delta) {
+            const input = document.getElementById('modal-tag-count-input');
+            if (input) {
+                let current = parseInt(input.value || '1', 10);
+                if (isNaN(current)) current = 1;
+                let newVal = Math.max(1, current + delta);
+                input.value = newVal;
+                updateTagCountBtnText();
+            }
+        }
+
+        function updateTagCountBtnText() {
+            const input = document.getElementById('modal-tag-count-input');
+            const label = document.getElementById('confirm-tag-count-label');
+            if (input && label) {
+                let val = parseInt(input.value || '1', 10);
+                if (isNaN(val) || val < 1) val = 1;
+                label.textContent = val;
+            }
+        }
+
+        async function confirmTagCountAndPrint() {
+            if (!pendingTagPrintInfo) return;
+            const input = document.getElementById('modal-tag-count-input');
+            let count = parseInt(input ? input.value : '1', 10);
+            if (isNaN(count) || count < 1) count = 1;
+            
+            const targetOrderId = pendingTagPrintInfo.orderId;
+            const cb = pendingTagPrintInfo.onDoneCallback;
+            
+            // Masquer le modal immédiatement
+            const modal = document.getElementById('pos-tag-count-modal');
+            if (modal) modal.style.display = 'none';
+            pendingTagPrintInfo = null;
+
+            // Exécuter l'impression avec le nombre sélectionné
+            if (targetOrderId) {
+                await printOrder(targetOrderId, 'tags', count, true);
+            }
+
+            // Exécuter la fonction de rappel (ex: message de succès & réinitialisation caisse)
+            if (typeof cb === 'function') {
+                cb();
+            }
+        }
+
         // Global function for printing without opening new windows (Multi-Printer Silent ESC/POS Routing)
-        async function printOrder(orderId, type = 'all') {
+        async function printOrder(orderId, type = 'all', tagCount = null, skipPrompt = false) {
             const cfg = await getMergedPrinterConfig();
+            const tagFormat = cfg.tagFormat || 'standard';
+            const isCompact = tagFormat === 'compact' || tagFormat === '40x20';
+            const tagOffset = cfg.tagTopOffset !== undefined ? cfg.tagTopOffset : (isCompact ? 5 : 2);
+            const tagPrintMode = cfg.tagPrintMode || 'prompt';
+
+            // Si impression d'étiquettes seules et nombre non spécifié : afficher le sélecteur tactile rapide
+            if (type === 'tags' && tagCount === null && !skipPrompt && tagPrintMode === 'prompt') {
+                promptTagCountAndPrint(orderId);
+                return;
+            }
+
+            const countQuery = (tagCount && tagCount > 0) ? `&count=${tagCount}` : '';
 
             // 1. Silent ESC/POS Printing via Electron Desktop
             if (window.posDesktop && typeof window.posDesktop.silentPrint === 'function') {
                 try {
                     // Type: 'ticket' -> Ticket Reçu Client (Facture comptoir)
                     if (type === 'ticket') {
-                        const r = await fetch(`/orders/${orderId}/print-ticket`);
+                        const r = await fetch(`/orders/${orderId}/print-ticket?silent=1`);
                         const html = await r.text();
                         await window.posDesktop.silentPrint(html, cfg.receiptPrinter || '');
                         return;
                     }
 
-                    // Type: 'tags' -> Étiquette Cintre Unique Adaptée
+                    // Type: 'tags' -> Étiquettes Cintres (Nombre sélectionné ou automatique)
                     if (type === 'tags') {
-                        const r = await fetch(`/orders/${orderId}/print-tags`);
+                        const r = await fetch(`/orders/${orderId}/print-tags?offset=${tagOffset}&format=${tagFormat}${countQuery}`);
                         const html = await r.text();
                         await window.posDesktop.silentPrint(html, cfg.tagPrinter || '');
                         return;
@@ -773,13 +1002,13 @@
                         // Cas A: Deux imprimantes distinctes sont configurées (Reçu + Étiquettes)
                         if (cfg.receiptPrinter && cfg.tagPrinter && cfg.receiptPrinter !== cfg.tagPrinter) {
                             if (cfg.autoPrintReceipt !== false) {
-                                fetch(`/orders/${orderId}/print-ticket`)
+                                fetch(`/orders/${orderId}/print-ticket?silent=1`)
                                     .then(r => r.text())
                                     .then(html => window.posDesktop.silentPrint(html, cfg.receiptPrinter))
                                     .catch(e => console.error('Erreur print ticket:', e));
                             }
                             if (cfg.autoPrintTags !== false) {
-                                fetch(`/orders/${orderId}/print-tags`)
+                                fetch(`/orders/${orderId}/print-tags?offset=${tagOffset}&format=${tagFormat}${countQuery}`)
                                     .then(r => r.text())
                                     .then(html => window.posDesktop.silentPrint(html, cfg.tagPrinter))
                                     .catch(e => console.error('Erreur print tags:', e));
@@ -788,9 +1017,9 @@
                         }
 
                         // Cas B: Seule l'imprimante d'étiquettes / cintres est configurée (ex: Xprinter XP-420B)
-                        if (!cfg.receiptPrinter && cfg.tagPrinter) {
+                        if ((!cfg.receiptPrinter && cfg.tagPrinter) || (cfg.receiptPrinter === cfg.tagPrinter && cfg.tagPrinter)) {
                             if (cfg.autoPrintTags !== false) {
-                                const r = await fetch(`/orders/${orderId}/print-tags`);
+                                const r = await fetch(`/orders/${orderId}/print-tags?offset=${tagOffset}&format=${tagFormat}${countQuery}`);
                                 const html = await r.text();
                                 await window.posDesktop.silentPrint(html, cfg.tagPrinter);
                             }
@@ -800,17 +1029,16 @@
                         // Cas C: Seule l'imprimante de reçu est configurée
                         if (cfg.receiptPrinter && !cfg.tagPrinter) {
                             if (cfg.autoPrintReceipt !== false) {
-                                const r = await fetch(`/orders/${orderId}/print-ticket`);
+                                const r = await fetch(`/orders/${orderId}/print-ticket?silent=1`);
                                 const html = await r.text();
                                 await window.posDesktop.silentPrint(html, cfg.receiptPrinter);
                             }
                             return;
                         }
 
-                        // Cas D: Imprimante par défaut Windows (ou pas encore configurée)
-                        // On envoie exclusivement l'étiquette cintre unique adaptée
+                        // Cas D: Imprimante par défaut Windows
                         if (cfg.autoPrintTags !== false) {
-                            const r = await fetch(`/orders/${orderId}/print-tags`);
+                            const r = await fetch(`/orders/${orderId}/print-tags?offset=${tagOffset}&format=${tagFormat}${countQuery}`);
                             const html = await r.text();
                             await window.posDesktop.silentPrint(html, cfg.tagPrinter || cfg.receiptPrinter || '');
                         }
@@ -830,13 +1058,15 @@
             const iframe = document.createElement('iframe');
             iframe.id = 'global-print-iframe';
             iframe.style.position = 'fixed';
-            iframe.style.left = '-9999px';
-            iframe.style.top = '-9999px';
-            iframe.style.width = '76mm';
-            iframe.style.height = '1000px';
+            iframe.style.top = '0';
+            iframe.style.left = '0';
+            iframe.style.width = targetType === 'tags' ? '45mm' : '80mm';
+            iframe.style.height = targetType === 'tags' ? (tagFormat === 'compact' ? '20mm' : '34mm') : '300mm';
             iframe.style.border = 'none';
+            iframe.style.visibility = 'hidden';
             iframe.style.zIndex = '-9999';
-            iframe.src = `/orders/${orderId}/print-${targetType}`;
+            const urlQuery = targetType === 'tags' ? `?offset=${tagOffset}&format=${tagFormat}${countQuery}` : `?silent=1`;
+            iframe.src = `/orders/${orderId}/print-${targetType}${urlQuery}`;
             
             iframe.onload = function() {
                 setTimeout(() => {
@@ -845,11 +1075,11 @@
                         iframe.contentWindow.print();
                     } catch (e) {
                         console.error('Erreur impression iframe, ouverture fenetre secours:', e);
-                        window.open(`/orders/${orderId}/print-${targetType}`, '_blank', 'width=320,height=600');
+                        window.open(`/orders/${orderId}/print-${targetType}${urlQuery}`, '_blank', 'width=320,height=600');
                     }
-                }, 500);
+                }, 400);
             };
-
+            document.body.appendChild(iframe);
         }
 
         // Custom Alert Logic
@@ -1075,12 +1305,131 @@
         // Close ticket preview modal with Escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape' || e.key === 'Esc') {
+                const settingsModal = document.getElementById('ticket-settings-modal');
+                if (settingsModal && settingsModal.style.display !== 'none' && !settingsModal.classList.contains('hidden')) {
+                    closeTicketSettingsModal();
+                    e.stopPropagation();
+                    return;
+                }
                 const modal = document.getElementById('ticket-preview-modal');
                 if (modal && modal.style.display !== 'none' && !modal.classList.contains('hidden')) {
                     closeTicketPreview();
                 }
             }
         });
+
+        let defaultTicketConditionsText = @json(\App\Services\TicketSettingsService::getDefaultConditions());
+        let defaultTicketFooterText = @json(\App\Services\TicketSettingsService::getDefaultFooterMessage());
+
+        window.openTicketSettingsModal = function() {
+            const modal = document.getElementById('ticket-settings-modal');
+            if (!modal) return;
+
+            // Fetch current settings via API
+            fetch("{{ route('admin.ticket-settings.get') }}", {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success && res.data) {
+                    const conditionsInput = document.getElementById('ticket-conditions-input');
+                    const footerInput = document.getElementById('ticket-footer-message-input');
+                    if (conditionsInput) conditionsInput.value = res.data.conditions || res.default_conditions;
+                    if (footerInput) footerInput.value = res.data.footer_message || res.default_footer;
+                    if (res.default_conditions) defaultTicketConditionsText = res.default_conditions;
+                    if (res.default_footer) defaultTicketFooterText = res.default_footer;
+                }
+            })
+            .catch(err => {
+                console.error('Erreur chargement paramètres ticket:', err);
+            });
+
+            modal.style.setProperty('display', 'flex', 'important');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('ticket-conditions-input')?.focus();
+            }, 100);
+        };
+
+        window.closeTicketSettingsModal = function() {
+            const modal = document.getElementById('ticket-settings-modal');
+            if (modal) {
+                modal.style.setProperty('display', 'none', 'important');
+                modal.classList.add('hidden');
+            }
+        };
+
+        window.resetTicketConditionsDefault = function() {
+            if (confirm("Voulez-vous rétablir le texte des conditions par défaut ?")) {
+                const conditionsInput = document.getElementById('ticket-conditions-input');
+                const footerInput = document.getElementById('ticket-footer-message-input');
+                if (conditionsInput) conditionsInput.value = defaultTicketConditionsText;
+                if (footerInput) footerInput.value = defaultTicketFooterText;
+            }
+        };
+
+        window.saveTicketSettings = function(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btn-save-ticket-settings');
+            const conditionsInput = document.getElementById('ticket-conditions-input');
+            const footerInput = document.getElementById('ticket-footer-message-input');
+            const conditions = conditionsInput ? conditionsInput.value : '';
+            const footerMessage = footerInput ? footerInput.value : '';
+
+            if (!conditions.trim()) {
+                alert("Veuillez saisir un texte pour les conditions.");
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Enregistrement...</span>';
+            }
+
+            fetch("{{ route('admin.ticket-settings.update') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({
+                    conditions: conditions,
+                    footer_message: footerMessage
+                })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg><span>Enregistrer les Modifications</span>`;
+                }
+
+                if (res.success) {
+                    closeTicketSettingsModal();
+                    // Refresh preview iframe if open and showing receipt
+                    const iframe = document.getElementById('ticket-preview-iframe');
+                    if (iframe && iframe.src && iframe.src !== 'about:blank' && currentPreviewType === 'ticket' && currentPreviewOrderId) {
+                        iframe.src = `/orders/${currentPreviewOrderId}/print-ticket?preview=1&_t=${Date.now()}`;
+                    }
+                    if (typeof showAppAlert === 'function') {
+                        showAppAlert("Conditions Enregistrées", "Les conditions du ticket ont été mises à jour avec succès !", "success");
+                    } else {
+                        alert("Les conditions du ticket ont été mises à jour avec succès !");
+                    }
+                } else {
+                    alert(res.message || "Une erreur est survenue lors de l'enregistrement.");
+                }
+            })
+            .catch(err => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>Enregistrer</span>`;
+                }
+                console.error('Erreur sauvegarde:', err);
+                alert("Erreur réseau lors de l'enregistrement.");
+            });
+        };
 
         window.switchPreviewTab = function(type) {
             currentPreviewType = type;
@@ -1138,8 +1487,8 @@
     </script>
 
     <!-- Modal Configuration Imprimantes Multi-Rôles -->
-    <div id="modal-printers-config" class="fixed inset-0 items-center justify-center p-4" style="display: none; background: rgba(7, 11, 25, 0.94); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); z-index: 999998;">
-        <div class="rounded-2xl w-full max-w-lg p-6 overflow-hidden flex flex-col space-y-5 text-left" style="background-color: #0f172a; border: 1px solid rgba(99, 102, 241, 0.4); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 40px rgba(79, 70, 229, 0.25);">
+    <div id="modal-printers-config" class="fixed inset-0 items-center justify-center p-4 overflow-y-auto" style="display: none; background: rgba(7, 11, 25, 0.94); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); z-index: 999998;">
+        <div class="rounded-2xl w-full max-w-lg p-6 flex flex-col space-y-5 text-left my-auto max-h-[85vh] overflow-y-auto" style="background-color: #0f172a; border: 1px solid rgba(99, 102, 241, 0.4); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 40px rgba(79, 70, 229, 0.25);">
             <!-- Modal Header -->
             <div class="flex items-center justify-between pb-3.5 border-b border-slate-700/90">
                 <div class="flex items-center space-x-3">
@@ -1195,7 +1544,7 @@
                             <span class="h-2.5 w-2.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8] inline-block"></span>
                             <span>2. Imprimante Étiquettes Laverie (Cintres / Vêtements)</span>
                         </label>
-                        <span class="text-xs font-bold text-indigo-300 bg-indigo-950/90 border border-indigo-500/50 px-2.5 py-0.5 rounded-md">80mm / 58mm</span>
+                        <span class="text-xs font-bold text-indigo-300 bg-indigo-950/90 border border-indigo-500/50 px-2.5 py-0.5 rounded-md">45 × 34 mm</span>
                     </div>
                     <div class="flex space-x-2">
                         <select id="cfg-printer-tags" class="flex-1 rounded-xl px-3.5 py-2.5 text-xs text-white font-medium focus:outline-none transition-colors shadow-inner" style="background-color: #0b0f19; border: 1px solid #475569;">
@@ -1204,6 +1553,29 @@
                         <button type="button" onclick="testPrinter('tags')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-indigo-600/30 active:scale-95 flex items-center space-x-1.5 shrink-0 cursor-pointer" title="Lancer une étiquette test">
                             <span>Test Étiquette</span>
                         </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700/60 mt-2">
+                        <div class="flex items-center justify-between">
+                            <label for="cfg-tag-format" class="text-xs font-semibold text-slate-300 flex items-center space-x-1 cursor-pointer">
+                                <span>📐 Format Étiquette :</span>
+                            </label>
+                            <select id="cfg-tag-format" class="rounded-lg px-2.5 py-1 text-xs text-white font-semibold focus:outline-none transition-colors"
+                                     style="background-color: #0b0f19; border: 1px solid #475569;">
+                                <option value="standard">Standard Avec Cadre (45 × 34 mm)</option>
+                                <option value="compact">Compact Sans Cadre (40 × 20 mm)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="cfg-tag-top-offset" class="text-xs font-semibold text-slate-300 flex items-center space-x-1 cursor-pointer">
+                                <span>↕️ Marge haute :</span>
+                            </label>
+                            <div class="flex items-center space-x-1.5">
+                                <input type="number" id="cfg-tag-top-offset" min="0" max="20" step="1" value="2"
+                                       class="w-16 rounded-lg px-2.5 py-1 text-xs text-white font-mono text-center focus:outline-none"
+                                       style="background-color: #0b0f19; border: 1px solid #475569;">
+                                <span class="text-xs text-indigo-300 font-bold">mm</span>
+                            </div>
+                        </div>
                     </div>
                     <p class="text-xs text-slate-200 font-normal">Étiquettes agrafées sur les cintres avec le gros numéro de commande pour l'atelier.</p>
                 </div>
@@ -1221,6 +1593,15 @@
                             <span>Imprimer automatiquement les Étiquettes</span>
                         </label>
                     </div>
+                    <div class="pt-2.5 border-t border-slate-700/60 mt-2 flex items-center justify-between">
+                        <label for="cfg-tag-print-mode" class="text-xs font-semibold text-slate-300 flex items-center space-x-1 cursor-pointer">
+                            <span>🏷️ Sélection du nb d'étiquettes :</span>
+                        </label>
+                        <select id="cfg-tag-print-mode" class="rounded-lg px-2.5 py-1 text-xs text-white font-semibold focus:outline-none transition-colors" style="background-color: #0b0f19; border: 1px solid #475569;">
+                            <option value="prompt">Demander avant d'imprimer (Comptoir tactile)</option>
+                            <option value="auto">Automatique (Selon total de pièces)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -1231,6 +1612,48 @@
                 </button>
                 <button type="button" onclick="savePrinterConfig()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold font-display uppercase tracking-wider rounded-xl shadow-lg shadow-indigo-600/40 active:scale-95 transition-all cursor-pointer">
                     Enregistrer la Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL SELECTION NB ETIQUETTES CINTRES (PETIT POPUP COMPACT) ================= -->
+    <div id="pos-tag-count-modal" class="fixed inset-0 items-center justify-center p-4" style="display: none; background: rgba(7, 11, 25, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 9999999;" onclick="closeTagCountModal(false)">
+        <div class="bg-slate-900 rounded-2xl w-full max-w-xs p-5 border border-indigo-500/40 shadow-2xl space-y-4 transform transition-all text-center" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+                <div class="flex items-center space-x-2 text-left">
+                    <span class="text-xl">🏷️</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white font-display">Étiquettes Cintres</h3>
+                        <p class="text-[11px] text-indigo-300 font-medium">Nombre de tickets à imprimer</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTagCountModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <!-- Stepper Controls (Nombre au centre avec - et + et saisie directe) -->
+            <div class="flex items-center justify-center space-x-3 py-2">
+                <button type="button" onclick="adjustModalTagCount(-1)" class="h-12 w-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-black text-2xl border border-slate-700 shadow flex items-center justify-center transition-all cursor-pointer">
+                    -
+                </button>
+                <div class="relative">
+                    <input type="number" id="modal-tag-count-input" min="1" max="99" value="1" oninput="updateTagCountBtnText()" onclick="this.select()" class="w-24 h-12 bg-slate-950 text-center font-extrabold text-2xl text-indigo-400 focus:outline-none font-mono rounded-xl border border-indigo-500/60 shadow-inner">
+                </div>
+                <button type="button" onclick="adjustModalTagCount(1)" class="h-12 w-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-black text-2xl border border-slate-700 shadow flex items-center justify-center transition-all cursor-pointer">
+                    +
+                </button>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="flex items-center space-x-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="closeTagCountModal(false)" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl border border-slate-700 transition-all cursor-pointer">
+                    Annuler
+                </button>
+                <button type="button" id="btn-confirm-tag-print" onclick="confirmTagCountAndPrint()" class="flex-1.5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md shadow-indigo-600/30 active:scale-95 transition-all flex items-center justify-center space-x-1 cursor-pointer">
+                    <span>🖨️ Imprimer (<span id="confirm-tag-count-label">1</span>)</span>
                 </button>
             </div>
         </div>
@@ -1274,7 +1697,7 @@
                         <span>🏷️ Étiquette Cintre (80×50)</span>
                     </button>
                 </div>
-                <span class="text-[10px] text-slate-400 font-mono hidden sm:inline">Format 80mm</span>
+                <span class="text-[10px] text-slate-400 font-mono hidden sm:inline">Format 45 × 34 mm</span>
             </div>
 
             <!-- Iframe Container with native dedicated scrollbar -->
@@ -1286,9 +1709,22 @@
 
             <!-- Modal Footer -->
             <div class="px-5 py-3 bg-slate-800/90 border-t border-slate-700/80 flex items-center justify-between shrink-0">
-                <button type="button" onclick="closeTicketPreview()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold rounded-xl border border-slate-600 transition-colors cursor-pointer">
-                    Fermer
-                </button>
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="closeTicketPreview()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold rounded-xl border border-slate-600 transition-colors cursor-pointer">
+                        Fermer
+                    </button>
+                    @if(Auth::check() && Auth::user()->role === 'admin')
+                        <button type="button" onclick="openTicketSettingsModal()" 
+                                id="btn-edit-ticket-conditions"
+                                class="px-3.5 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-xs font-bold rounded-xl border border-amber-500/30 transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm active:scale-95"
+                                title="Modifier le texte des conditions sur le ticket">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                            <span>Modifier Conditions</span>
+                        </button>
+                    @endif
+                </div>
                 <div class="flex space-x-2">
                     <button type="button" onclick="printFromPreview()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold rounded-xl shadow-md shadow-indigo-600/30 active:scale-95 transition-all flex items-center space-x-1.5 cursor-pointer">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1298,6 +1734,75 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ================= TICKET SETTINGS MODAL (ADMIN ONLY) ================= -->
+    <div id="ticket-settings-modal" class="fixed inset-0 items-center justify-center p-3 sm:p-4" style="display: none; background-color: rgba(2, 6, 23, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 99999999;" onclick="closeTicketSettingsModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-[560px] shadow-2xl overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="px-5 py-4 bg-slate-800/90 border-b border-slate-700 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white font-display">Personnalisation du Reçu Client</h3>
+                        <p class="text-[11px] text-slate-400">Ce texte apparaîtra sur tous les tickets de caisse et reçus numériques.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTicketSettingsModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-700/60 transition-colors cursor-pointer" title="Fermer">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body Form -->
+            <form id="ticket-settings-form" onsubmit="saveTicketSettings(event)" class="p-5 space-y-4">
+                <!-- Conditions Field -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="ticket-conditions-input" class="text-xs font-bold text-slate-200 uppercase tracking-wide flex items-center space-x-1.5">
+                            <span class="h-2 w-2 rounded-full bg-amber-400 inline-block"></span>
+                            <span>Conditions / Clauses du Ticket :</span>
+                        </label>
+                        <button type="button" onclick="resetTicketConditionsDefault()" class="text-[10px] text-indigo-400 hover:text-indigo-300 underline font-medium cursor-pointer">
+                            Rétablir texte par défaut
+                        </button>
+                    </div>
+                    <textarea id="ticket-conditions-input" name="conditions" rows="4" 
+                              class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 font-sans focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition shadow-inner leading-relaxed"
+                              placeholder="Saisissez les conditions du ticket..."></textarea>
+                    <p class="text-[10px] text-slate-400 mt-1">Exemple : délais de retrait, garantie, conditions sur boutons/fermetures, etc.</p>
+                </div>
+
+                <!-- Footer Message Field -->
+                <div>
+                    <label for="ticket-footer-message-input" class="block text-xs font-bold text-slate-200 uppercase tracking-wide mb-1.5 flex items-center space-x-1.5">
+                        <span class="h-2 w-2 rounded-full bg-indigo-400 inline-block"></span>
+                        <span>Message de Remerciement (Pied de Ticket) :</span>
+                    </label>
+                    <input type="text" id="ticket-footer-message-input" name="footer_message" 
+                           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition shadow-inner font-bold"
+                           placeholder="*** MERCI DE VOTRE VISITE ***">
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <button type="button" onclick="closeTicketSettingsModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-slate-700 transition cursor-pointer">
+                        Annuler
+                    </button>
+                    <button type="submit" id="btn-save-ticket-settings" class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-950/40 active:scale-95 transition-all flex items-center space-x-1.5 cursor-pointer">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Enregistrer les Modifications</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1349,6 +1854,145 @@
     @if(Auth::check() && Auth::user()->role === 'admin')
         @include('admin.backups.modal')
     @endif
+
+    {{-- 
+    <!-- Inactivity Auto-Logout Tracker (2 min Admin, 10 min Caissier) - DÉSACTIVÉ TEMPORAIREMENT JUSQU'À NOUVEL ORDRE -->
+    @if(Auth::check())
+    @php
+        $isAdmin = (Auth::user()->role === 'admin');
+        $idleLimitMs = $isAdmin ? (2 * 60 * 1000) : (10 * 60 * 1000);
+        $warningMs = 20 * 1000;
+        $roleLabel = $isAdmin ? 'Administrateur (2 min)' : 'Caissier (10 min)';
+    @endphp
+    <script>
+    (function() {
+        const IDLE_LIMIT_MS = {{ $idleLimitMs }};
+        const WARNING_MS = {{ $warningMs }};
+        const ROLE_LABEL = "{{ $roleLabel }}";
+        const STORAGE_KEY = 'paradou_pos_last_activity';
+        
+        let localLastActivity = Date.now();
+        try {
+            localStorage.setItem(STORAGE_KEY, localLastActivity.toString());
+        } catch(e) {}
+        
+        let warningElement = null;
+
+        function recordActivity() {
+            localLastActivity = Date.now();
+            try {
+                localStorage.setItem(STORAGE_KEY, localLastActivity.toString());
+            } catch(e) {}
+            hideWarning();
+        }
+        window.recordPosActivity = recordActivity;
+
+        // Réinitialisation instantanée sur toute interaction utilisateur (écran tactile, clic, touche, saisie)
+        const instantEvents = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown', 'input', 'change', 'focus'];
+        instantEvents.forEach(evt => {
+            document.addEventListener(evt, recordActivity, { capture: true, passive: true });
+        });
+
+        // Réinitialisation avec très court throttling pour les mouvements continus
+        const motionEvents = ['mousemove', 'touchmove', 'pointermove', 'scroll', 'wheel'];
+        let lastMotionTime = 0;
+        motionEvents.forEach(evt => {
+            document.addEventListener(evt, () => {
+                const now = Date.now();
+                if (now - lastMotionTime > 250) {
+                    lastMotionTime = now;
+                    recordActivity();
+                }
+            }, { capture: true, passive: true });
+        });
+
+        // Synchronisation inter-onglets
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY && e.newValue) {
+                const remoteTime = parseInt(e.newValue, 10);
+                if (!isNaN(remoteTime) && remoteTime > localLastActivity) {
+                    localLastActivity = remoteTime;
+                    hideWarning();
+                }
+            }
+        });
+
+        function showWarning(secondsRemaining) {
+            if (!warningElement) {
+                warningElement = document.createElement('div');
+                warningElement.id = 'pos-inactivity-banner';
+                warningElement.className = 'fixed top-5 right-5 z-[9999999] bg-amber-500 text-slate-950 px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 border-2 border-amber-300 backdrop-blur-md transition-all cursor-pointer select-none';
+                warningElement.setAttribute('onclick', 'window.recordPosActivity()');
+                warningElement.setAttribute('ontouchstart', 'window.recordPosActivity()');
+                warningElement.innerHTML = `
+                    <div class="h-9 w-9 bg-amber-600/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="h-5 w-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-slate-900">Inactivité détectée (${ROLE_LABEL})</div>
+                        <div class="text-xs font-bold text-slate-950">Fermeture de session dans <span id="pos-countdown-val" class="font-black underline">${secondsRemaining}</span> s</div>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); window.recordPosActivity();" class="px-2.5 py-1 bg-slate-950 text-amber-400 hover:bg-slate-900 text-[11px] font-bold rounded-lg transition-colors ml-2 cursor-pointer shrink-0">
+                        Continuer
+                    </button>
+                `;
+                document.body.appendChild(warningElement);
+            } else {
+                warningElement.style.display = 'flex';
+                const countSpan = document.getElementById('pos-countdown-val');
+                if (countSpan) countSpan.textContent = secondsRemaining;
+            }
+        }
+
+        function hideWarning() {
+            if (warningElement) {
+                warningElement.style.display = 'none';
+            }
+        }
+
+        function triggerLogout() {
+            hideWarning();
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ route('logout') }}";
+            
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = '_token';
+            csrf.value = "{{ csrf_token() }}";
+            form.appendChild(csrf);
+
+            const exp = document.createElement('input');
+            exp.type = 'hidden';
+            exp.name = 'expired';
+            exp.value = '1';
+            form.appendChild(exp);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Vérification chaque seconde
+        setInterval(() => {
+            const stored = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+            const effectiveLast = Math.max(localLastActivity, isNaN(stored) ? 0 : stored);
+            const idleTime = Date.now() - effectiveLast;
+            const remaining = IDLE_LIMIT_MS - idleTime;
+
+            if (remaining <= 0) {
+                triggerLogout();
+            } else if (remaining <= WARNING_MS) {
+                showWarning(Math.ceil(remaining / 1000));
+            } else {
+                hideWarning();
+            }
+        }, 1000);
+    })();
+    </script>
+    @endif
+    --}}
 
     @yield('scripts')
 </body>

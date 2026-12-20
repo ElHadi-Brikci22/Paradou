@@ -45,6 +45,16 @@ class User extends Authenticatable
         return $this->hasMany(Expense::class);
     }
 
+    public function beneficiaryExpenses()
+    {
+        return $this->hasMany(Expense::class, 'beneficiary_user_id');
+    }
+
+    public function leaves()
+    {
+        return $this->hasMany(StaffLeave::class, 'user_id');
+    }
+
     public function dailyCashRegisters()
     {
         return $this->hasMany(DailyCashRegister::class);

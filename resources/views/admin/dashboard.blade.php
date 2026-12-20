@@ -15,74 +15,97 @@
 @section('content')
 <div class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">
     <!-- Header panel with range selector -->
-    <div class="bg-slate-800/40 p-5 border-b border-slate-700/50 shrink-0 flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div>
-            <h2 class="text-xl font-bold font-display text-white">Analyses & Statistiques</h2>
-            <p class="text-xs text-slate-400">
-                @if($segment === 'all')
-                    Rapports financiers et performance globale de la boutique
-                @elseif($segment === 'blanchisserie')
-                    Rapports financiers pour la <strong>Blanchisserie</strong> uniquement
-                @elseif($segment === 'teinture')
-                    Rapports financiers pour la <strong>Teinture</strong> uniquement
-                @else
-                    Rapports financiers pour les <strong>Autres Services</strong> uniquement
-                @endif
-                @if($userId !== 'all')
-                    @php $selectedUser = $users->firstWhere('id', $userId); @endphp
-                    (Acteur: <strong>{{ $selectedUser ? $selectedUser->name : 'l\'acteur' }}</strong>)
-                @endif
-            </p>
-        </div>
+    <!-- Header panel with range selector -->
+    <div class="bg-slate-800/40 px-5 py-3.5 border-b border-slate-700/50 shrink-0 flex flex-wrap items-center justify-between gap-3">
+        <!-- Range & User & Segment Filter Form -->
+        <form method="GET" action="{{ route('admin.dashboard') }}" id="dashboardFilterForm" class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-400 font-medium">Service :</span>
+                <select name="segment" onchange="this.form.submit()" 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <option value="all" {{ $segment === 'all' ? 'selected' : '' }}>Tout le magasin (Global)</option>
+                    <option value="blanchisserie" {{ $segment === 'blanchisserie' ? 'selected' : '' }}>Blanchisserie uniquement</option>
+                    <option value="teinture" {{ $segment === 'teinture' ? 'selected' : '' }}>Teinture uniquement</option>
+                    <option value="others" {{ $segment === 'others' ? 'selected' : '' }}>Autres services</option>
+                </select>
+            </div>
 
-        <!-- Actions & Filters -->
-        <div class="flex flex-col sm:flex-row items-center gap-3">
-            <!-- Range & User & Segment Filter Form -->
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3">
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs text-slate-400 font-medium">Service :</span>
-                    <select name="segment" onchange="this.form.submit()" 
-                            class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
-                        <option value="all" {{ $segment === 'all' ? 'selected' : '' }}>Tout le magasin (Global)</option>
-                        <option value="blanchisserie" {{ $segment === 'blanchisserie' ? 'selected' : '' }}>Blanchisserie uniquement</option>
-                        <option value="teinture" {{ $segment === 'teinture' ? 'selected' : '' }}>Teinture uniquement</option>
-                        <option value="others" {{ $segment === 'others' ? 'selected' : '' }}>Autres services</option>
-                    </select>
-                </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-400 font-medium">Acteur :</span>
+                <select name="user_id" onchange="this.form.submit()" 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <option value="all" {{ $userId === 'all' ? 'selected' : '' }}>Tous les acteurs</option>
+                    @foreach($users as $user)
+                        <option value="{{ $user->id }}" {{ intval($userId) === $user->id ? 'selected' : '' }}>
+                            {{ $user->name }} ({{ $user->role === 'admin' ? 'Admin' : 'Caissier' }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs text-slate-400 font-medium">Acteur :</span>
-                    <select name="user_id" onchange="this.form.submit()" 
-                            class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
-                        <option value="all" {{ $userId === 'all' ? 'selected' : '' }}>Tous les acteurs</option>
-                        @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ intval($userId) === $user->id ? 'selected' : '' }}>
-                                {{ $user->name }} ({{ $user->role === 'admin' ? 'Admin' : 'Caissier' }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-400 font-medium">Période :</span>
+                <select name="range" id="dashboardRangeSelect" onchange="handleRangeChange(this)" 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <option value="today" {{ $range === 'today' ? 'selected' : '' }}>Aujourd'hui</option>
+                    <option value="custom_date" {{ $range === 'custom_date' ? 'selected' : '' }}>📅 Date précise...</option>
+                    <option value="week" {{ $range === 'week' ? 'selected' : '' }}>7 derniers jours</option>
+                    <option value="month" {{ $range === 'month' ? 'selected' : '' }}>Ce mois-ci</option>
+                    <option value="year" {{ $range === 'year' ? 'selected' : '' }}>Cette année</option>
+                    <option value="custom_range" {{ $range === 'custom_range' ? 'selected' : '' }}>🗓️ Plage de dates...</option>
+                    <option value="all" {{ $range === 'all' ? 'selected' : '' }}>Toutes les données</option>
+                </select>
+            </div>
 
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs text-slate-400 font-medium">Période :</span>
-                    <select name="range" onchange="this.form.submit()" 
-                            class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
-                        <option value="today" {{ $range === 'today' ? 'selected' : '' }}>Aujourd'hui</option>
-                        <option value="week" {{ $range === 'week' ? 'selected' : '' }}>7 derniers jours</option>
-                        <option value="month" {{ $range === 'month' ? 'selected' : '' }}>Ce mois-ci</option>
-                        <option value="year" {{ $range === 'year' ? 'selected' : '' }}>Cette année</option>
-                        <option value="all" {{ $range === 'all' ? 'selected' : '' }}>Toutes les données</option>
-                    </select>
-                </div>
-            </form>
+            <!-- Sélecteur Date Précise -->
+            <div id="customDateContainer" class="{{ $range === 'custom_date' ? 'flex' : 'hidden' }} items-center space-x-1.5 bg-slate-900/90 border border-indigo-500/60 rounded-lg px-2.5 py-1.5 shadow-inner">
+                <span class="text-xs text-indigo-400 font-medium">Le :</span>
+                <input type="date" name="custom_date" id="customDateInput"
+                       value="{{ $customDate ?? now()->format('Y-m-d') }}" 
+                       onchange="this.form.submit()" 
+                       style="color-scheme: dark;"
+                       class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                <button type="submit" title="Filtrer sur cette date" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-0.5 rounded text-xs font-bold transition shadow">
+                    OK
+                </button>
+            </div>
 
+            <!-- Sélecteur Plage Personnalisée -->
+            <div id="customRangeContainer" class="{{ $range === 'custom_range' ? 'flex' : 'hidden' }} items-center space-x-1.5 bg-slate-900/90 border border-indigo-500/60 rounded-lg px-2.5 py-1.5 shadow-inner">
+                <span class="text-xs text-indigo-400 font-medium">Du :</span>
+                <input type="date" name="start_date" id="startDateInput"
+                       value="{{ $startDate ?? now()->startOfMonth()->format('Y-m-d') }}" 
+                       style="color-scheme: dark;"
+                       class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                <span class="text-xs text-indigo-400 font-medium">Au :</span>
+                <input type="date" name="end_date" id="endDateInput"
+                       value="{{ $endDate ?? now()->format('Y-m-d') }}" 
+                       style="color-scheme: dark;"
+                       class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                <button type="submit" title="Appliquer la plage" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-0.5 rounded text-xs font-bold transition shadow">
+                    OK
+                </button>
+            </div>
+        </form>
+
+        <!-- Actions Buttons -->
+        <div class="flex items-center gap-2.5 flex-wrap">
             <!-- Quick Add Expense Button -->
             <button type="button" onclick="openExpenseModal()" 
                     class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white shadow-lg shadow-rose-950/40 text-xs font-bold transition-all transform active:scale-95 border border-rose-500/30 whitespace-nowrap cursor-pointer">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                 </svg>
-                <span>+ Nouvelle Charge</span>
+                <span>+ Nouvelle Charge / Avance</span>
+            </button>
+
+            <!-- Quick Add Leave Button -->
+            <button type="button" onclick="openLeaveModal()" 
+                    class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white shadow-lg shadow-purple-950/40 text-xs font-bold transition-all transform active:scale-95 border border-purple-500/30 whitespace-nowrap cursor-pointer">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>+ Congé / Absence</span>
             </button>
 
             <!-- Quick Backup Modal Button -->
@@ -132,8 +155,12 @@
             </div>
         @endif
         
+        @if(!empty($actorDossier))
+            @include('admin.dashboard.partials.actor-dossier')
+        @endif
+
         <!-- Row 1: KPI Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             
             <!-- KPI 1: Net Billing CA -->
             <div class="kpi-card rounded-2xl p-4 border-l-4 border-l-indigo-500">
@@ -158,11 +185,28 @@
                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reste à Encaisser</p>
                 <p class="text-xl font-black font-display text-amber-500 mt-2">{{ number_format($totalBalance, 0, '.', ' ') }} DA</p>
                 <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2">
-                    <span>Dont livrés à crédit : <strong class="text-amber-400 font-mono">{{ number_format($totalCreditAmount, 0, '.', ' ') }} DA</strong> ({{ $totalCreditTickets }})</span>
+                    <span>Global (en cours & livrés)</span>
                 </div>
             </div>
 
-            <!-- KPI 4: Total Expenses -->
+            <!-- KPI 4: Credit Orders (Créances Clients) -->
+            <div class="kpi-card rounded-2xl p-4 border-l-4 border-l-amber-500 bg-gradient-to-br from-slate-900/80 to-amber-950/20">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Commandes en Crédit</p>
+                    <a href="{{ route('orders.index', ['status' => 'credit']) }}" class="text-[10px] font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 transition-colors">
+                        Suivi
+                    </a>
+                </div>
+                <p class="text-xl font-black font-display text-amber-400 mt-2">
+                    {{ number_format($totalCreditAmount, 0, '.', ' ') }} DA
+                </p>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2">
+                    <span>{{ $totalCreditTickets }} ticket{{ $totalCreditTickets > 1 ? 's' : '' }} non soldé{{ $totalCreditTickets > 1 ? 's' : '' }}</span>
+                    <a href="#credit-section" class="text-amber-400/80 hover:text-amber-300 underline text-[10px]">Voir détail</a>
+                </div>
+            </div>
+
+            <!-- KPI 5: Total Expenses -->
             <div class="kpi-card rounded-2xl p-4 border-l-4 border-l-rose-500">
                 <div class="flex items-center justify-between">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Dépenses</p>
@@ -183,7 +227,7 @@
                 </div>
             </div>
 
-            <!-- KPI 5: Net Profit -->
+            <!-- KPI 6: Net Profit -->
             <div class="kpi-card rounded-2xl p-4 border-l-4 border-l-teal-500 bg-gradient-to-br from-slate-800/60 to-teal-950/20">
                 <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Bénéfice Réel</p>
                 <p class="text-xl font-black font-display {{ is_null($netProfit) ? 'text-slate-400' : ($netProfit >= 0 ? 'text-teal-400' : 'text-rose-500') }} mt-2">
@@ -205,7 +249,26 @@
             
             <!-- Sales Trend Line Chart (Col span 2) -->
             <div class="kpi-card rounded-2xl p-5 lg:col-span-2 flex flex-col h-96">
-                <h3 class="text-sm font-bold text-slate-200 font-display mb-4">Évolution des ventes (Ventes nettes en DA)</h3>
+                <h3 class="text-sm font-bold text-slate-200 font-display mb-4 flex items-center justify-between">
+                    <span>Évolution des ventes (Ventes nettes en DA)</span>
+                    <span class="text-[11px] font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full">
+                        @if($range === 'custom_date')
+                            Date : {{ \Carbon\Carbon::parse($customDate)->format('d/m/Y') }}
+                        @elseif($range === 'custom_range')
+                            Du {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }}
+                        @elseif($range === 'today')
+                            Aujourd'hui ({{ now()->format('d/m/Y') }})
+                        @elseif($range === 'week')
+                            7 derniers jours
+                        @elseif($range === 'month')
+                            Ce mois-ci ({{ now()->translatedFormat('F Y') }})
+                        @elseif($range === 'year')
+                            Année {{ now()->format('Y') }}
+                        @else
+                            Global (Toutes dates)
+                        @endif
+                    </span>
+                </h3>
                 <div class="flex-1 min-h-0 relative">
                     <canvas id="trendChart"></canvas>
                 </div>
@@ -310,18 +373,27 @@
                             <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-800/10">
                                 <th class="py-3 px-4">Utilisateur</th>
                                 <th class="py-3 px-4">Rôle</th>
-                                <th class="py-3 px-4 text-center">Tickets émis</th>
+                                <th class="py-3 px-4 text-center">Tickets</th>
                                 <th class="py-3 px-4 text-right">Chiffre d'Affaires</th>
                                 <th class="py-3 px-4 text-right">Total Encaissé</th>
-                                <th class="py-3 px-4 text-right">Total Dépenses</th>
+                                <th class="py-3 px-4 text-right">Crédits Accordés</th>
+                                <th class="py-3 px-4 text-right">Avances / Salaires</th>
+                                <th class="py-3 px-4 text-right">Total Charges</th>
+                                <th class="py-3 px-4 text-center">Congés / Abs.</th>
                                 <th class="py-3 px-4 text-right">Bénéfice Réel</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-800/50">
                             @foreach($usersStats as $stat)
-                                <tr class="hover:bg-slate-800/10 transition-colors">
+                                <tr class="hover:bg-slate-800/20 transition-colors">
                                     <td class="py-3 px-4 font-bold text-slate-200">
-                                        {{ $stat['user']->name }}
+                                        <a href="{{ route('admin.dashboard', array_merge(request()->query(), ['user_id' => $stat['user']->id])) }}"
+                                           class="hover:text-indigo-400 transition-colors inline-flex items-center space-x-1.5 group" title="Voir tout le dossier de {{ $stat['user']->name }}">
+                                            <span>{{ $stat['user']->name }}</span>
+                                            <svg class="h-3 w-3 opacity-0 group-hover:opacity-100 text-indigo-400 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </a>
                                     </td>
                                     <td class="py-3 px-4">
                                         <span class="px-2 py-0.5 rounded text-[9px] font-bold {{ $stat['user']->role === 'admin' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/20' : 'bg-slate-700 text-slate-300' }} uppercase">
@@ -337,11 +409,38 @@
                                     <td class="py-3 px-4 text-right font-bold text-emerald-400 font-mono">
                                         {{ number_format($stat['collected'], 0, '.', ' ') }} DA
                                     </td>
+                                    <td class="py-3 px-4 text-right font-semibold text-amber-400 font-mono">
+                                        @if(isset($stat['credit']) && $stat['credit'] > 0)
+                                            {{ number_format($stat['credit'], 0, '.', ' ') }} DA
+                                            <span class="text-[9px] text-slate-500 block">({{ $stat['credit_tickets'] ?? 0 }} tkt)</span>
+                                        @else
+                                            <span class="text-slate-500">0 DA</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-semibold text-pink-400 font-mono">
+                                        @if(($stat['personal_charges'] ?? 0) > 0)
+                                            {{ number_format($stat['personal_charges'], 0, '.', ' ') }} DA
+                                            @if(($stat['advances'] ?? 0) > 0)
+                                                <span class="text-[9px] text-slate-400 block">dont avance: {{ number_format($stat['advances'], 0, '.', ' ') }} DA</span>
+                                            @endif
+                                        @else
+                                            <span class="text-slate-500">0 DA</span>
+                                        @endif
+                                    </td>
                                     <td class="py-3 px-4 text-right font-semibold text-rose-400 font-mono">
                                         @if(is_null($stat['expenses']))
                                             N/A
                                         @else
                                             {{ number_format($stat['expenses'], 0, '.', ' ') }} DA
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-mono">
+                                        @if(($stat['leave_days'] ?? 0) > 0)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                                                {{ number_format($stat['leave_days'], 1, '.', ' ') }} j
+                                            </span>
+                                        @else
+                                            <span class="text-slate-500">0 j</span>
                                         @endif
                                     </td>
                                     <td class="py-3 px-4 text-right font-black {{ is_null($stat['profit']) ? 'text-slate-400' : ($stat['profit'] >= 0 ? 'text-teal-400' : 'text-rose-500') }} font-mono">
@@ -360,7 +459,7 @@
         @endif
 
         <!-- Row 5: Suivi & Analyse des Commandes Livrées à Crédit -->
-        <div class="kpi-card rounded-2xl p-5 border-l-4 border-l-amber-500">
+        <div id="credit-section" class="kpi-card rounded-2xl p-5 border-l-4 border-l-amber-500">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-700/40">
                 <div class="flex items-center space-x-2.5">
                     <div class="h-8 w-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
@@ -373,14 +472,36 @@
                         <p class="text-[11px] text-slate-400">Suivi des vêtements remis au client sans encaissement intégral du solde</p>
                     </div>
                 </div>
-                <a href="{{ route('orders.index', ['status' => 'credit']) }}" 
-                   class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold transition-colors">
-                    <span>Voir dans le Suivi des Commandes</span>
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </a>
+                
+                <div class="flex items-center space-x-3">
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block">Total créances période :</span>
+                        <span class="text-sm font-black text-amber-400 font-mono">{{ number_format($totalCreditAmount, 0, '.', ' ') }} DA</span>
+                    </div>
+                    <a href="{{ route('orders.index', ['status' => 'credit']) }}" 
+                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold transition-colors">
+                        <span>Voir dans le Suivi ({{ $totalCreditTickets }})</span>
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
             </div>
+
+            <!-- Top clients débiteurs en badges de synthèse si disponibles -->
+            @if(isset($topCreditClients) && $topCreditClients->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Top clients à crédit :</span>
+                    @foreach($topCreditClients as $tcc)
+                        <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-amber-500/30 text-xs font-medium text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span>{{ $tcc->client ? $tcc->client->name : 'N/A' }} :</span>
+                            <span class="font-bold text-amber-400 font-mono">{{ number_format($tcc->total_debt, 0, '.', ' ') }} DA</span>
+                            <span class="text-[10px] text-slate-500">({{ $tcc->tickets_count }} tkt)</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Chiffres Clés Crédit (Col 1) -->
@@ -427,6 +548,7 @@
                                         <th class="py-2 px-3">Ticket</th>
                                         <th class="py-2 px-3">Client</th>
                                         <th class="py-2 px-3">Date</th>
+                                        <th class="py-2 px-3">Caissier</th>
                                         <th class="py-2 px-3 text-right">Total Net</th>
                                         <th class="py-2 px-3 text-right">Payé</th>
                                         <th class="py-2 px-3 text-right">Solde Dû</th>
@@ -445,6 +567,9 @@
                                             </td>
                                             <td class="py-2.5 px-3 text-slate-400 font-mono text-[10px]">
                                                 {{ $co->order_date->format('d/m/Y') }}
+                                            </td>
+                                            <td class="py-2.5 px-3 text-slate-300">
+                                                {{ $co->user ? $co->user->name : '—' }}
                                             </td>
                                             <td class="py-2.5 px-3 text-right font-mono text-slate-300">
                                                 {{ number_format($co->total_amount, 0, '.', ' ') }} DA
@@ -474,6 +599,7 @@
                     @endif
                 </div>
             </div>
+        </div>
         <!-- Row: Suivi & Comptabilisation des Charges (Dépenses) -->
         <div id="charges-section" class="kpi-card rounded-2xl p-5 border-l-4 border-l-rose-500">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-700/40">
@@ -538,6 +664,7 @@
                             <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-800/20">
                                 <th class="py-2.5 px-3">Date</th>
                                 <th class="py-2.5 px-3">Catégorie / Motif</th>
+                                <th class="py-2.5 px-3">Employé / Bénéficiaire</th>
                                 <th class="py-2.5 px-3">Détails & Notes</th>
                                 <th class="py-2.5 px-3">Enregistré par</th>
                                 <th class="py-2.5 px-3 text-right">Montant</th>
@@ -552,13 +679,24 @@
                                     </td>
                                     <td class="py-2.5 px-3">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold 
-                                            @if(str_contains(strtolower($exp->category), 'salaire')) bg-blue-500/10 text-blue-400 border border-blue-500/30
+                                            @if(str_contains(strtolower($exp->category), 'avance')) bg-pink-500/10 text-pink-400 border border-pink-500/30
+                                            @elseif(str_contains(strtolower($exp->category), 'salaire')) bg-blue-500/10 text-blue-400 border border-blue-500/30
                                             @elseif(str_contains(strtolower($exp->category), 'loyer')) bg-purple-500/10 text-purple-400 border border-purple-500/30
                                             @elseif(str_contains(strtolower($exp->category), 'electr') || str_contains(strtolower($exp->category), 'eau')) bg-amber-500/10 text-amber-400 border border-amber-500/30
                                             @elseif(str_contains(strtolower($exp->category), 'produit') || str_contains(strtolower($exp->category), 'lessive')) bg-teal-500/10 text-teal-400 border border-teal-500/30
                                             @else bg-rose-500/10 text-rose-400 border border-rose-500/30 @endif">
                                             {{ $exp->category }}
                                         </span>
+                                    </td>
+                                    <td class="py-2.5 px-3">
+                                        @if($exp->beneficiary)
+                                            <a href="{{ route('admin.dashboard', array_merge(request()->query(), ['user_id' => $exp->beneficiary->id])) }}"
+                                               class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors">
+                                                👤 {{ $exp->beneficiary->name }}
+                                            </a>
+                                        @else
+                                            <span class="text-[10px] text-slate-500 italic">Charge magasin</span>
+                                        @endif
                                     </td>
                                     <td class="py-2.5 px-3 text-slate-300">
                                         {{ $exp->notes ?: '—' }}
@@ -587,6 +725,217 @@
                 </div>
             @endif
         </div>
+
+        <!-- Row: Suivi des Congés & Absences du Personnel -->
+        <div id="leaves-section" class="kpi-card rounded-2xl p-5 border-l-4 border-l-purple-500">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-700/40">
+                <div class="flex items-center space-x-2.5">
+                    <div class="h-8 w-8 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-100 font-display">
+                            Congés & Absences {{ !empty($selectedActor) ? ('— ' . $selectedActor->name) : 'de la période' }}
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Suivi des jours de congé, repos, absences et arrêts maladie du personnel</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block">Total jours :</span>
+                        <span class="text-sm font-black text-purple-400 font-mono">{{ number_format($totalLeaveDays, 1, '.', ' ') }} j ({{ $leavesCount }})</span>
+                    </div>
+                    <button type="button" onclick="openLeaveModal()" 
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 hover:text-purple-200 border border-purple-500/30 text-xs font-bold transition-colors cursor-pointer">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>+ Saisir un congé</span>
+                    </button>
+                </div>
+            </div>
+
+            @if($leavesByType->isNotEmpty())
+                <div class="flex flex-wrap gap-2 mb-4">
+                    @foreach($leavesByType as $lt)
+                        <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/50 text-xs font-medium text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                            <span>{{ $lt->type }} :</span>
+                            <span class="font-bold text-purple-300 font-mono">{{ number_format($lt->total_days, 1, '.', ' ') }} j</span>
+                            <span class="text-[10px] text-slate-500">({{ $lt->count }})</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if($periodLeaves->isEmpty())
+                <div class="text-center py-6 text-slate-500 text-xs">
+                    <p class="font-semibold text-slate-400">Aucun congé ou absence enregistré sur cette période.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Consignez ici les congés payés, absences ou jours de repos de vos employés.</p>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-800/20">
+                                <th class="py-2.5 px-3">Employé</th>
+                                <th class="py-2.5 px-3">Type</th>
+                                <th class="py-2.5 px-3">Période</th>
+                                <th class="py-2.5 px-3 text-center">Durée</th>
+                                <th class="py-2.5 px-3">Motif / Notes</th>
+                                <th class="py-2.5 px-3">Enregistré par</th>
+                                <th class="py-2.5 px-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/50">
+                            @foreach($periodLeaves as $lv)
+                                <tr class="hover:bg-slate-800/30 transition-colors">
+                                    <td class="py-2.5 px-3 font-bold text-slate-200">
+                                        @if($lv->user)
+                                            <a href="{{ route('admin.dashboard', array_merge(request()->query(), ['user_id' => $lv->user->id])) }}"
+                                               class="hover:text-purple-300 transition-colors">
+                                                {{ $lv->user->name }}
+                                            </a>
+                                        @else
+                                            N/A
+                                        @endif
+                                    </td>
+                                    <td class="py-2.5 px-3">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold
+                                            @if(str_contains(strtolower($lv->type), 'absence')) bg-rose-500/10 text-rose-400 border border-rose-500/30
+                                            @elseif(str_contains(strtolower($lv->type), 'maladie')) bg-amber-500/10 text-amber-400 border border-amber-500/30
+                                            @else bg-purple-500/10 text-purple-300 border border-purple-500/30 @endif">
+                                            {{ $lv->type }}
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-300 font-mono text-[11px] whitespace-nowrap">
+                                        {{ $lv->start_date->format('d/m/Y') }}
+                                        @if($lv->end_date->ne($lv->start_date))
+                                            → {{ $lv->end_date->format('d/m/Y') }}
+                                        @endif
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center font-black font-mono text-purple-300">
+                                        {{ number_format($lv->days_count, 1, '.', ' ') }} j
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-300">
+                                        {{ $lv->notes ?: '—' }}
+                                    </td>
+                                    <td class="py-2.5 px-3 text-slate-400">
+                                        {{ $lv->recorder ? $lv->recorder->name : 'Système' }}
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                        <form method="POST" action="{{ route('admin.leaves.destroy', $lv->id) }}" onsubmit="return confirm('Confirmez-vous la suppression de cette entrée ?');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1 rounded bg-slate-800 hover:bg-rose-950/40 text-slate-400 hover:text-rose-400 transition-colors" title="Supprimer">
+                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+
+        @if(!empty($actorDossier))
+            <!-- Activité Détaillée de l'Acteur : Tickets & Encaissements -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Derniers Tickets Émis -->
+                <div class="kpi-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-700/40">
+                        <h3 class="text-sm font-bold text-slate-100 font-display">
+                            Tickets Émis par {{ $actorDossier['user']->name }} ({{ $actorDossier['recent_orders']->count() }})
+                        </h3>
+                        <span class="text-[10px] text-slate-400 font-mono">25 derniers</span>
+                    </div>
+                    @if($actorDossier['recent_orders']->isEmpty())
+                        <p class="text-xs text-slate-500 py-6 text-center">Aucun ticket émis sur cette période.</p>
+                    @else
+                        <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider sticky top-0 bg-slate-900">
+                                        <th class="py-2 px-2">Ticket</th>
+                                        <th class="py-2 px-2">Client</th>
+                                        <th class="py-2 px-2">Date</th>
+                                        <th class="py-2 px-2 text-right">Total</th>
+                                        <th class="py-2 px-2 text-right">Reste</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/50">
+                                    @foreach($actorDossier['recent_orders'] as $ord)
+                                        <tr class="hover:bg-slate-800/30">
+                                            <td class="py-2 px-2 font-mono font-bold text-slate-200">#{{ $ord->ticket_number }}</td>
+                                            <td class="py-2 px-2 text-slate-300">{{ $ord->client ? $ord->client->name : 'N/A' }}</td>
+                                            <td class="py-2 px-2 text-slate-400 font-mono text-[10px]">{{ $ord->order_date->format('d/m H:i') }}</td>
+                                            <td class="py-2 px-2 text-right font-mono font-bold text-indigo-300">{{ number_format($ord->total_amount, 0, '.', ' ') }} DA</td>
+                                            <td class="py-2 px-2 text-right font-mono {{ $ord->balance_amount > 0 ? 'text-amber-400' : 'text-emerald-400' }}">
+                                                {{ number_format($ord->balance_amount, 0, '.', ' ') }} DA
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Derniers Paiements Encaissés -->
+                <div class="kpi-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-700/40">
+                        <h3 class="text-sm font-bold text-slate-100 font-display">
+                            Encaissements Reçus par {{ $actorDossier['user']->name }} ({{ $actorDossier['recent_payments']->count() }})
+                        </h3>
+                        <span class="text-[10px] text-slate-400 font-mono">25 derniers</span>
+                    </div>
+                    @if($actorDossier['recent_payments']->isEmpty())
+                        <p class="text-xs text-slate-500 py-6 text-center">Aucun encaissement sur cette période.</p>
+                    @else
+                        <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider sticky top-0 bg-slate-900">
+                                        <th class="py-2 px-2">Ticket</th>
+                                        <th class="py-2 px-2">Client</th>
+                                        <th class="py-2 px-2">Type</th>
+                                        <th class="py-2 px-2">Date</th>
+                                        <th class="py-2 px-2 text-right">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/50">
+                                    @foreach($actorDossier['recent_payments'] as $pmt)
+                                        <tr class="hover:bg-slate-800/30">
+                                            <td class="py-2 px-2 font-mono font-bold text-slate-200">#{{ $pmt->order ? $pmt->order->ticket_number : '?' }}</td>
+                                            <td class="py-2 px-2 text-slate-300">{{ ($pmt->order && $pmt->order->client) ? $pmt->order->client->name : 'N/A' }}</td>
+                                            <td class="py-2 px-2">
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold
+                                                    @if($pmt->payment_type === 'credit_settlement') bg-amber-500/15 text-amber-300
+                                                    @elseif($pmt->payment_type === 'delivery_balance') bg-blue-500/15 text-blue-300
+                                                    @else bg-emerald-500/15 text-emerald-300 @endif">
+                                                    @if($pmt->payment_type === 'credit_settlement') Règlement crédit
+                                                    @elseif($pmt->payment_type === 'delivery_balance') Solde livraison
+                                                    @else Acompte / Dépôt @endif
+                                                </span>
+                                            </td>
+                                            <td class="py-2 px-2 text-slate-400 font-mono text-[10px]">{{ $pmt->payment_date->format('d/m H:i') }}</td>
+                                            <td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">+ {{ number_format($pmt->amount, 0, '.', ' ') }} DA</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
 
         <!-- Row 6: Analyse des Remises -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -654,122 +1003,29 @@
     </div>
 </div>
 
-<!-- Modal Saisie d'une charge -->
-<div id="expenseModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden">
-        <!-- Modal Header -->
-        <div class="bg-gradient-to-r from-rose-950/50 via-slate-800/60 to-slate-800/40 p-5 border-b border-slate-700/60 flex items-center justify-between">
-            <div class="flex items-center space-x-2.5">
-                <div class="h-9 w-9 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white font-display">Enregistrer une Charge</h3>
-                    <p class="text-[11px] text-slate-400">Sortie de caisse ou dépense de la boutique</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeExpenseModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+@include('admin.dashboard.partials.expense-modal')
 
-        <!-- Form -->
-        <form method="POST" action="{{ route('admin.expenses.store') }}" class="p-5 space-y-4">
-            @csrf
-
-            <!-- Montant -->
-            <div>
-                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Montant de la charge (DA) <span class="text-rose-400">*</span>
-                </label>
-                <div class="relative">
-                    <input type="number" step="any" min="1" name="amount" id="expense_amount" required placeholder="0" 
-                           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-2xl font-black font-mono text-rose-400 text-center focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
-                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 font-mono">DA</span>
-                </div>
-            </div>
-
-            <!-- Catégorie / Motif -->
-            <div>
-                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Motif / Catégorie <span class="text-rose-400">*</span>
-                </label>
-                <select name="category" id="expense_category_select" onchange="toggleCustomCategory(this)" 
-                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
-                    <option value="Salaire employé">💼 Salaire employé</option>
-                    <option value="Avance sur salaire">💵 Avance sur salaire</option>
-                    <option value="Loyer du local">🏢 Loyer du local</option>
-                    <option value="Électricité, Eau & Gaz">⚡ Facture Sonelgaz / Eau</option>
-                    <option value="Produits & Lessive">🧴 Produits de nettoyage & Lessive</option>
-                    <option value="Maintenance & Réparations">🛠️ Maintenance & Réparation machine</option>
-                    <option value="Fournitures & Emballage">📦 Cintres, Housses, Papier & Bobines</option>
-                    <option value="Carburant & Transport">🚚 Carburant & Transport</option>
-                    <option value="__custom__">📝 Autre motif personnalisé...</option>
-                </select>
-                <input type="text" id="custom_category_input" name="custom_category" placeholder="Précisez le motif..." 
-                       class="hidden mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
-            </div>
-
-            <!-- Date & Acteur -->
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-                        Date <span class="text-rose-400">*</span>
-                    </label>
-                    <input type="date" name="expense_date" value="{{ date('Y-m-d') }}" required 
-                           class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-rose-500">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-                        Enregistré par
-                    </label>
-                    <select name="user_id" 
-                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
-                        @foreach($users as $u)
-                            <option value="{{ $u->id }}" {{ Auth::id() === $u->id ? 'selected' : '' }}>
-                                {{ $u->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
-            <!-- Bénéficiaire / Notes -->
-            <div>
-                <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-                    Bénéficiaire / Description (Optionnel)
-                </label>
-                <input type="text" name="notes" placeholder="Ex: Paiement salaire Karim (septembre)" 
-                       class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
-            </div>
-
-            <!-- Actions -->
-            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
-                <button type="button" onclick="closeExpenseModal()" 
-                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors">
-                    Annuler
-                </button>
-                <button type="submit" 
-                        class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 shadow-lg shadow-rose-950/40 transition-all transform active:scale-95">
-                    Enregistrer la charge
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+@include('admin.dashboard.partials.leave-modal')
 @endsection
 
 @section('scripts')
 <!-- Load Chart.js locally for offline support -->
 <script src="{{ asset('js/chart.min.js') }}"></script>
 <script>
-    function openExpenseModal() {
+    function openExpenseModal(beneficiaryId = null, category = null) {
         const modal = document.getElementById('expenseModal');
         if (modal) {
+            if (beneficiaryId !== null) {
+                const benSelect = document.getElementById('expense_beneficiary_select');
+                if (benSelect) benSelect.value = String(beneficiaryId);
+            }
+            if (category !== null) {
+                const catSelect = document.getElementById('expense_category_select');
+                if (catSelect) {
+                    catSelect.value = category;
+                    toggleCustomCategory(catSelect);
+                }
+            }
             modal.classList.remove('hidden');
             setTimeout(() => {
                 const input = document.getElementById('expense_amount');
@@ -782,6 +1038,55 @@
         const modal = document.getElementById('expenseModal');
         if (modal) {
             modal.classList.add('hidden');
+        }
+    }
+
+    function openLeaveModal(userId = null) {
+        const modal = document.getElementById('leaveModal');
+        if (modal) {
+            if (userId !== null) {
+                const userSelect = document.getElementById('leave_user_select');
+                if (userSelect) userSelect.value = String(userId);
+            }
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function closeLeaveModal() {
+        const modal = document.getElementById('leaveModal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function toggleCustomLeaveType(select) {
+        const customInput = document.getElementById('custom_leave_type_input');
+        if (customInput) {
+            if (select.value === '__custom__') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+                customInput.required = true;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+    }
+
+    function recalcLeaveDays() {
+        const startEl = document.getElementById('leave_start_date');
+        const endEl = document.getElementById('leave_end_date');
+        const daysEl = document.getElementById('leave_days_count');
+        if (startEl && endEl && daysEl && startEl.value && endEl.value) {
+            const s = new Date(startEl.value);
+            const e = new Date(endEl.value);
+            if (e >= s) {
+                const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+                daysEl.value = diff;
+            } else {
+                endEl.value = startEl.value;
+                daysEl.value = 1;
+            }
         }
     }
 
@@ -803,6 +1108,7 @@
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeExpenseModal();
+            closeLeaveModal();
         }
     });
 
@@ -813,7 +1119,62 @@
                 closeExpenseModal();
             }
         });
+        document.getElementById('leaveModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'leaveModal') {
+                closeLeaveModal();
+            }
+        });
     });
+
+    // Handle dashboard range filter change
+    window.handleRangeChange = function(select) {
+        const customDateContainer = document.getElementById('customDateContainer');
+        const customRangeContainer = document.getElementById('customRangeContainer');
+
+        if (select.value === 'custom_date') {
+            if (customRangeContainer) {
+                customRangeContainer.classList.add('hidden');
+                customRangeContainer.classList.remove('flex');
+            }
+            if (customDateContainer) {
+                customDateContainer.classList.remove('hidden');
+                customDateContainer.classList.add('flex');
+                const dateInput = document.getElementById('customDateInput');
+                if (dateInput) {
+                    dateInput.focus();
+                    if (typeof dateInput.showPicker === 'function') {
+                        try { dateInput.showPicker(); } catch (e) {}
+                    }
+                }
+            }
+        } else if (select.value === 'custom_range') {
+            if (customDateContainer) {
+                customDateContainer.classList.add('hidden');
+                customDateContainer.classList.remove('flex');
+            }
+            if (customRangeContainer) {
+                customRangeContainer.classList.remove('hidden');
+                customRangeContainer.classList.add('flex');
+                const startInput = document.getElementById('startDateInput');
+                if (startInput) {
+                    startInput.focus();
+                    if (typeof startInput.showPicker === 'function') {
+                        try { startInput.showPicker(); } catch (e) {}
+                    }
+                }
+            }
+        } else {
+            if (customDateContainer) {
+                customDateContainer.classList.add('hidden');
+                customDateContainer.classList.remove('flex');
+            }
+            if (customRangeContainer) {
+                customRangeContainer.classList.add('hidden');
+                customRangeContainer.classList.remove('flex');
+            }
+            select.form.submit();
+        }
+    };
 
     document.addEventListener("DOMContentLoaded", () => {
         

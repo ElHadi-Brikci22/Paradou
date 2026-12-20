@@ -133,6 +133,17 @@
 </head>
 <body>
 
+    @php
+        $priorCreditInfo = ($order->client && !$order->client->isPassager())
+            ? $order->client->getPriorCreditDetails($order->id)
+            : ['total' => 0, 'latest_date' => null, 'orders' => []];
+        $clientPriorCredit = $priorCreditInfo['total'];
+        $priorCreditDate = $priorCreditInfo['latest_date'];
+        $priorCreditOrders = $priorCreditInfo['orders'];
+        $hasPriorCredit = $clientPriorCredit > 0;
+        $isCurrentOrderCredit = floatval($order->balance_amount) > 0;
+    @endphp
+
     <!-- Header -->
     <div class="header">
         <h1>LE PARADOU</h1>
@@ -143,6 +154,12 @@
         @if($order->is_express)
             <div class="badge" style="background: #000; color: #fff; margin-top: 2mm;">
                 *** TICKET EXPRESS ***
+            </div>
+        @endif
+
+        @if($isCurrentOrderCredit)
+            <div class="text-center font-bold" style="font-size: 11px; margin-top: 2mm;">
+                *** COMMANDE À CRÉDIT (NON SOLDÉE) ***
             </div>
         @endif
     </div>
@@ -187,13 +204,43 @@
     <table class="info-table">
         <tr>
             <td class="text-left">CLIENT:</td>
-            <td class="text-right font-bold">{{ $order->client ? $order->client->name : 'Client Passage' }}</td>
+            <td class="text-right font-bold">
+                {{ $order->client ? $order->client->name : 'Client Passage' }}
+                @if($hasPriorCredit)
+                    <span>(⚠️ EN CRÉDIT)</span>
+                @endif
+            </td>
         </tr>
         @if($order->client && $order->client->phone)
         <tr>
             <td class="text-left">TÉLÉPHONE:</td>
             <td class="text-right">{{ $order->client->phone }}</td>
         </tr>
+        @endif
+        @if($hasPriorCredit)
+        <tr>
+            <td class="text-left font-bold">⚠️ CRÉDIT ANTÉRIEUR:</td>
+            <td class="text-right font-bold">{{ number_format($clientPriorCredit, 0, '.', ' ') }} DA</td>
+        </tr>
+            @if($priorCreditDate)
+            <tr>
+                <td class="text-left" style="font-size: 9px;">DATE DU CRÉDIT:</td>
+                <td class="text-right font-bold" style="font-size: 9px;">{{ $priorCreditDate->format('d/m/Y') }}</td>
+            </tr>
+            @endif
+            @if(count($priorCreditOrders) === 1)
+            <tr>
+                <td class="text-left" style="font-size: 8.5px;">ORIGINE:</td>
+                <td class="text-right" style="font-size: 8.5px;">Ticket #{{ $priorCreditOrders[0]['ticket_number'] }} ({{ $priorCreditOrders[0]['credit_date'] ? $priorCreditOrders[0]['credit_date']->format('d/m/Y') : '-' }})</td>
+            </tr>
+            @elseif(count($priorCreditOrders) > 1)
+                @foreach($priorCreditOrders as $pco)
+                <tr>
+                    <td class="text-left" style="font-size: 8.5px;">• #{{ $pco['ticket_number'] }} ({{ $pco['credit_date'] ? $pco['credit_date']->format('d/m/Y') : '-' }})</td>
+                    <td class="text-right" style="font-size: 8.5px;">{{ number_format($pco['balance_amount'], 0, '.', ' ') }} DA</td>
+                </tr>
+                @endforeach
+            @endif
         @endif
     </table>
 
@@ -217,10 +264,19 @@
                     $qty = max(1, intval(ceil($item->quantity)));
                     $pieces = !empty($item->pieces) && intval($item->pieces) > 0 ? intval($item->pieces) : ($qty * $piecesPerItem);
                     $totalPieces += $pieces;
+                    $isItemDelivered = $order->status === 'delivered' || (bool)$item->is_delivered;
                 @endphp
                 <tr>
                     <td>
-                        <div class="item-desc">{{ $garment ? $garment->name : 'Article' }}</div>
+                        <div class="item-desc">
+                            <span style="display: inline-block; width: 12px; height: 12px; border: 1px solid #000; text-align: center; line-height: 10px; font-size: 10px; font-weight: bold; margin-right: 4px; vertical-align: middle; font-family: monospace;">
+                                {{ $isItemDelivered ? 'X' : '' }}
+                            </span>
+                            {{ $garment ? $garment->name : 'Article' }}
+                            @if($isItemDelivered)
+                                <span style="font-size: 8px; font-weight: bold; color: #15803d; text-transform: uppercase;">(LIVRÉ)</span>
+                            @endif
+                        </div>
                         <div class="item-sub">
                             {{ $item->service ? $item->service->name : 'Service' }}
                             @if($pieces > 1) • ({{ $pieces }} pièces) @endif
@@ -236,6 +292,10 @@
         </tbody>
     </table>
 
+    <div style="font-size: 8.5px; margin: 1mm 0 2mm 0; text-align: center; color: #333; font-style: italic;">
+        [X] Article livré &nbsp;|&nbsp; [ ] Non livré (au pressing)
+    </div>
+
     <div class="divider"></div>
 
     <div style="font-size: 10px; margin-bottom: 2mm;">
@@ -245,7 +305,7 @@
     <!-- Totals -->
     <table class="totals-table">
         <tr>
-            <td class="text-left">Total:</td>
+            <td class="text-left">Total commande:</td>
             <td class="text-right font-bold">{{ number_format($order->total_amount, 0, '.', ' ') }} DA</td>
         </tr>
         <tr>
@@ -253,9 +313,25 @@
             <td class="text-right">{{ number_format($order->paid_amount, 0, '.', ' ') }} DA</td>
         </tr>
         <tr class="balance-row">
-            <td class="text-left">RESTE À PAYER:</td>
-            <td class="text-right">{{ number_format($order->balance_amount, 0, '.', ' ') }} DA</td>
+            <td class="text-left">
+                {{ $isCurrentOrderCredit ? 'RESTE À PAYER (CRÉDIT):' : 'RESTE À PAYER:' }}
+            </td>
+            <td class="text-right">
+                {{ number_format($order->balance_amount, 0, '.', ' ') }} DA
+            </td>
         </tr>
+        @if($hasPriorCredit)
+        <tr>
+            <td class="text-left" style="font-size: 10px; padding-top: 1.5mm;">+ Crédit antérieur{{ $priorCreditDate ? ' (du ' . $priorCreditDate->format('d/m/Y') . ')' : '' }}:</td>
+            <td class="text-right font-bold" style="font-size: 10px; padding-top: 1.5mm;">{{ number_format($clientPriorCredit, 0, '.', ' ') }} DA</td>
+        </tr>
+        <tr class="balance-row" style="border-top: 1px dashed #000;">
+            <td class="text-left" style="font-size: 11px;">TOTAL GLOBAL DÛ:</td>
+            <td class="text-right" style="font-size: 12px; font-weight: bold;">
+                {{ number_format($clientPriorCredit + $order->balance_amount, 0, '.', ' ') }} DA
+            </td>
+        </tr>
+        @endif
     </table>
 
     <!-- Barcode simulation -->
@@ -266,9 +342,9 @@
     <!-- Footer Conditions -->
     <div class="footer">
         <p style="margin-bottom: 1.5mm;">
-            CONDITIONS : Veuillez conserver ce reçu pour le retrait. Tout article non retiré après 30 jours n'est plus garanti.
+            {!! nl2br(e(\App\Services\TicketSettingsService::getConditions())) !!}
         </p>
-        <p class="font-bold">*** MERCI DE VOTRE VISITE ***</p>
+        <p class="font-bold">{{ \App\Services\TicketSettingsService::getFooterMessage() }}</p>
         <p style="margin-top: 1mm; font-size: 7.5px; color: #555;">Reçu digital généré par Paradou POS</p>
     </div>
 

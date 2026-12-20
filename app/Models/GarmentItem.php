@@ -27,6 +27,21 @@ class GarmentItem extends Model
 
     public function isCarpet(): bool
     {
+        $nameLower = mb_strtolower($this->name ?? '');
+        if (str_contains($nameLower, 'lit') 
+            || str_contains($nameLower, 'bain') 
+            || str_contains($nameLower, 'prier') 
+            || str_contains($nameLower, 'priere') 
+            || str_contains($nameLower, 'prière')
+            || str_contains($nameLower, 'decent') 
+            || str_contains($nameLower, 'descend')) {
+            return false;
+        }
+
+        if ($this->unit_type === 'piece' && !$this->is_carpet) {
+            return false;
+        }
+
         return (bool) ($this->is_carpet 
             || $this->unit_type === 'm2' 
             || stripos($this->name, 'tapis') !== false 

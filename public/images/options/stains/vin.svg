@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Wine Glass Rim Stain & Splash -->
+  <circle cx="80" cy="80" r="34" fill="#881337" fill-opacity="0.2" stroke="#701a75" stroke-width="5" stroke-opacity="0.85"/>
+  <path d="M105 60 Q125 70 115 85" stroke="#701a75" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="120" cy="100" r="4" fill="#881337"/>
+  <circle cx="45" cy="65" r="3.5" fill="#881337"/>
+</svg>

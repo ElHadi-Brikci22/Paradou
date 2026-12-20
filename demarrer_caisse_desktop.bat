@@ -29,7 +29,7 @@ if "%ERRORLEVEL%"=="1" (
     if defined MYSQLD_EXE (
         echo [*] Demarrage de la base de donnees MySQL...
         start "" /b "%MYSQLD_EXE%" --standalone
-        timeout /t 2 /nobreak >nul
+        ping 127.0.0.1 -n 2 >nul
     )
 )
 
@@ -37,12 +37,20 @@ if "%ERRORLEVEL%"=="1" (
 netstat -ano | findstr :8000 | findstr LISTENING >nul
 if "%ERRORLEVEL%"=="1" (
     echo [*] Demarrage du serveur d'application Paradou sur le port 8000...
-    start "" /b "%PHP_EXE%" artisan serve --host=127.0.0.1 --port=8000
-    timeout /t 2 /nobreak >nul
+    start "" /b "%PHP_EXE%" artisan serve --host=127.0.0.1 --port=8000 --no-reload
+    ping 127.0.0.1 -n 2 >nul
 )
 
 :: 5. Lancement de l'application native Electron
 echo [*] Lancement de la caisse tactile native Electron...
+if exist "%LOCALAPPDATA%\Programs\Paradou POS Caisse\Paradou POS Caisse.exe" (
+    start "" "%LOCALAPPDATA%\Programs\Paradou POS Caisse\Paradou POS Caisse.exe"
+    exit /b 0
+)
+if exist "%BASE_DIR%paradou-pos-desktop\dist\win-unpacked\Paradou POS Caisse.exe" (
+    start "" "%BASE_DIR%paradou-pos-desktop\dist\win-unpacked\Paradou POS Caisse.exe"
+    exit /b 0
+)
 set PATH=C:\laragon\bin\nodejs\node-v22;%PATH%
 cd /d "%BASE_DIR%paradou-pos-desktop"
 call npm.cmd start

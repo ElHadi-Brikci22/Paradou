@@ -3,294 +3,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Étiquettes Cintres {{ $order->ticket_number }}</title>
+    <title>Étiquette Cintre {{ $order->ticket_number }}</title>
+    @php
+        $format = request('format', 'standard');
+        $isCompact = $format === 'compact' || $format === '45x20' || $format === '40x20';
+        $defaultOffset = $isCompact ? 3 : 2;
+        $topOffset = intval(request('offset', $defaultOffset));
+        $tagWidth = $isCompact ? '40mm' : '45mm';
+        $tagHeight = $isCompact ? '20mm' : '34mm';
+        $isPreview = request('preview');
+    @endphp
     <style>
-        /* CSS reset & thermal paper configurations */
+        @page {
+            size: {{ $tagWidth }} {{ $tagHeight }};
+            margin: 0;
+        }
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
-            font-weight: bold !important;
-        }
-        @page {
-            margin: 0;
-            size: 80mm 50mm;
+            font-weight: 900 !important;
         }
         html, body {
-            width: 100%;
-            max-width: 76mm;
-            margin: 0 !important;
-            margin-left: 0 !important;
-            padding: 0 2mm 7mm 0 !important; /* Zero marge a gauche, 0 en haut, 2mm a droite, 7mm en bas */
-            padding-left: 0 !important;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 9.5px;
-            font-weight: bold !important;
-            color: #000;
-            background: #fff;
-            line-height: 1.25;
-            zoom: 1 !important;
-            transform: scale(1) !important;
-            transform-origin: top left !important;
-        }
-
-        /* Hide elements on print */
-        @media print {
-            html, body {
-                width: 100%;
-                max-width: 76mm;
-                margin: 0 !important;
-                margin-left: 0 !important;
-                padding: 0 2mm 7mm 0 !important; /* Zero marge a gauche */
-                padding-left: 0 !important;
-                color: #000 !important;
-                background: #fff !important;
-                font-weight: bold !important;
-                zoom: 1 !important;
-                transform: scale(1) !important;
-                transform-origin: top left !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            @if(request('preview'))
-                .print-btn-container { display: none !important; }
-                body { padding: 3mm 3mm 6mm 3mm !important; }
+            width: {{ $tagWidth }};
+            max-width: {{ $tagWidth }};
+            @if(!$isPreview)
+            height: {{ $tagHeight }};
+            max-height: {{ $tagHeight }};
+            overflow: hidden;
             @endif
-            @page {
-                size: 80mm 50mm;
-                margin: 0;
-            }
-            .tag-block {
-                margin: 0 !important;
-                margin-left: 0 !important;
-                padding: 0 !important;
-                padding-left: 0 !important;
-                width: 100% !important;
-                max-width: 76mm !important;
-                page-break-after: avoid !important;
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-            }
-        }
-
-        /* Hanger Tag Block - Aligned to left */
-        .tag-block {
-            width: 100%;
-            max-width: 76mm;
             margin: 0 !important;
-            margin-left: 0 !important;
             padding: 0 !important;
-            padding-left: 0 !important;
-            text-align: center;
-            font-weight: bold !important;
+            background: #fff !important;
+            color: #000 !important;
+            font-family: Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
         }
-
-        .ticket-no {
-            font-size: 32px;
-            font-weight: 900 !important;
-            letter-spacing: 2px;
-            margin: 0 0 1.5mm 0;
-            border: 3px solid #000;
-            display: block;
-            width: 100%;
-            padding: 2mm 1mm;
+        .tag-wrapper {
+            width: {{ $isCompact ? '39mm' : '43mm' }};
+            margin: 0 auto;
+            padding-top: {{ $isPreview ? ($isCompact ? '1' : '4') : $topOffset }}mm;
+            padding-left: 0.5mm;
+            padding-right: 0.5mm;
             text-align: center;
-            font-family: Arial, 'Segoe UI', Helvetica, sans-serif;
-            box-sizing: border-box;
-            line-height: 1;
-            white-space: nowrap;
+        }
+        .tag-card {
+            border: {{ $isCompact ? 'none' : '2px solid #000' }};
+            padding: {{ $isCompact ? '0' : '2mm 3mm' }};
+            border-radius: {{ $isCompact ? '0' : '4px' }};
             background: #fff;
             color: #000;
+            height: calc({{ $tagHeight }} - {{ $isPreview ? ($isCompact ? '1' : '4') : $topOffset }}mm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: stretch;
+            box-sizing: border-box;
         }
-
-        .express-banner {
-            background-color: #000000;
-            color: #ffffff;
+        .ticket-number-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             text-align: center;
-            padding: 1px 0;
-            font-weight: 900 !important;
-            font-size: 9px;
-            margin-bottom: 1.5mm;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            width: 100%;
         }
-
-        .garment-title {
-            font-size: 12.5px;
-            font-weight: 900 !important;
-            margin: 1mm 0 0.8mm 0;
-            text-transform: uppercase;
-            line-height: 1.15;
+        .ticket-number {
+            background: #fff;
             color: #000;
+            font-size: {{ $isCompact ? '36px' : '26px' }};
+            font-weight: 900;
+            letter-spacing: {{ $isCompact ? '0.5px' : '2px' }};
+            line-height: 0.95;
+            text-align: center;
+            width: 100%;
+            font-family: Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
         }
-
-        .service-line {
+        .footer-line {
+            font-size: {{ $isCompact ? '8.5px' : '8px' }};
+            font-weight: 900;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: 900 !important;
-            font-size: 9.5px;
-            text-transform: uppercase;
-            margin: 0.8mm 0 1.2mm 0;
             color: #000;
+            border-top: 1px dashed #000;
+            padding-top: {{ $isCompact ? '0.8mm' : '1.5mm' }};
+            margin-top: {{ $isCompact ? '1mm' : '0' }};
+            width: 100%;
         }
-
-        .details-box {
-            text-align: left;
-            font-size: 9.5px;
-            font-weight: 900 !important;
-            margin-top: 1.2mm;
-            line-height: 1.25;
-            color: #000;
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            @page {
+                margin: 0mm !important;
+                size: {{ $isCompact ? '30mm 20mm' : '30mm 20mm' }};
+            }
+            html, body {
+                width: 30mm !important;
+                max-width: 30mm !important;
+                height: 20mm !important;
+                max-height: 20mm !important;
+                overflow: hidden !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .tag-wrapper {
+                width: 30mm !important;
+                max-width: 30mm !important;
+                height: 20mm !important;
+                max-height: 20mm !important;
+                margin: 0 auto !important;
+                padding: 0.5mm !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                box-sizing: border-box !important;
+            }
+            .tag-wrapper:last-child {
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+            .tag-card {
+                width: 100% !important;
+                height: 19mm !important;
+                border: 2px solid #000 !important;
+                padding: 0.5mm 1mm !important;
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+            }
+            .ticket-number {
+                font-size: 24px !important;
+                margin-top: 1mm !important;
+            }
+            .footer-line {
+                font-size: 8px !important;
+                border-top: 1px dashed #000 !important;
+                padding-top: 0.5mm !important;
+            }
         }
-
-        .details-row {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 900 !important;
-        }
-
-        .details-row span {
-            font-weight: 900 !important;
-        }
-
-        /* Options layout (no borders) */
-        .tag-options {
-            font-size: 9px;
-            font-weight: 900 !important;
-            margin-top: 0.8mm;
-            border: none;
-            padding: 0;
-            text-align: left;
-            background: transparent;
-            color: #000;
-        }
-
-        .tag-options div {
-            font-weight: 900 !important;
-        }
-
-        /* Print float controller (visible in browser view) */
         .print-btn-container {
             position: fixed;
-            bottom: 10px;
-            right: 10px;
+            bottom: 6px;
+            right: 6px;
             z-index: 100;
         }
         .print-btn {
             background: #4f46e5;
             color: white;
             border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
+            padding: 6px 12px;
+            border-radius: 5px;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 11px;
             cursor: pointer;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
-            font-family: sans-serif;
-        }
-        .print-btn:hover {
-            background: #4338ca;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.25);
         }
     </style>
 </head>
 <body>
-
-    <!-- Browser Action Button (Hidden during print) -->
+    @if(!$isPreview)
     <div class="print-btn-container no-print">
-        <button onclick="window.print()" class="print-btn">Imprimer les Étiquettes</button>
+        <button onclick="window.print()" class="print-btn">Imprimer</button>
     </div>
+    @endif
 
-    <!-- Tags Container - Centered on 80mm x 50mm -->
-    <div class="tag-block">
-        <!-- Massive Ticket Number for immediate workshop visibility -->
-        <div class="ticket-no"><strong>{{ $order->ticket_number }}</strong></div>
-        
-        @if($order->is_express)
-            <div class="express-banner">!!! EXPRESS !!!</div>
-        @endif
+    @php
+        $tagList = (!empty($tags) && count($tags) > 0) ? $tags : [1];
+        $totalTagsCount = count($tagList);
+    @endphp
 
-        @if(count($itemsSummary) === 1)
-            @php $item = $itemsSummary[0]; @endphp
-            <!-- Garment Description -->
-            <div class="garment-title">{{ $item['name'] }}</div>
-            <div class="service-line">
-                <span>SERVICE: {{ $item['service'] }}</span>
-                @if($item['pieces'] > 1)
-                    <span>Nbr Pieces={{ $item['pieces'] }}</span>
-                @endif
-            </div>
-
-            <div class="details-box">
-                <div class="details-row">
-                    <span>Client:</span>
-                    <span class="font-bold">{{ $order->client->name }}</span>
+    @foreach($tagList as $index => $tagItem)
+        <div class="tag-wrapper">
+            <div class="tag-card">
+                <div class="ticket-number-container">
+                    <div class="ticket-number">{{ $order->ticket_number }}</div>
                 </div>
-                <div class="details-row">
-                    <span>Dépôt:</span>
-                    <span>{{ $order->order_date->format('d/m/Y') }}</span>
-                </div>
-            </div>
 
-            <!-- Item Options (Colors, defects, stains) -->
-            @php
-                $opts = [];
-                if (!empty($item['colors'])) $opts[] = 'COULEUR: ' . implode('/', $item['colors']);
-                if (!empty($item['defects'])) $opts[] = 'DÉFAUT: ' . implode('/', $item['defects']);
-                if (!empty($item['stains'])) $opts[] = 'TACHE: ' . implode('/', $item['stains']);
-                if (!empty($item['notes'])) $opts[] = 'NOTE: ' . $item['notes'];
-            @endphp
-
-            @if(count($opts) > 0)
-                <div class="tag-options">
-                    @foreach($opts as $opt)
-                        <div>• {{ $opt }}</div>
-                    @endforeach
-                </div>
-            @endif
-        @else
-            <!-- Multi-articles dans la commande -->
-            @foreach($itemsSummary as $item)
-                <div style="{{ !$loop->first ? 'margin-top: 1.5mm; border-top: 1px dashed #000; padding-top: 1mm;' : '' }}">
-                    <div class="garment-title" style="font-size: 12px;">{{ $item['quantity'] > 1 ? $item['quantity'].'X ' : '' }}{{ $item['name'] }}</div>
-                    <div class="service-line">
-                        <span>SERVICE: {{ $item['service'] }}</span>
-                        @if($item['pieces'] > 1)
-                            <span>Nbr Pieces={{ $item['pieces'] }}</span>
-                        @endif
-                    </div>
-                    @php
-                        $opts = [];
-                        if (!empty($item['colors'])) $opts[] = 'COULEUR: ' . implode('/', $item['colors']);
-                        if (!empty($item['defects'])) $opts[] = 'DÉFAUT: ' . implode('/', $item['defects']);
-                        if (!empty($item['stains'])) $opts[] = 'TACHE: ' . implode('/', $item['stains']);
-                        if (!empty($item['notes'])) $opts[] = 'NOTE: ' . $item['notes'];
-                    @endphp
-                    @if(count($opts) > 0)
-                        <div class="tag-options">
-                            @foreach($opts as $opt)
-                                <div>• {{ $opt }}</div>
-                            @endforeach
-                        </div>
+                <div class="footer-line">
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45mm;">
+                        Client: <b>{{ $order->client ? $order->client->name : 'Passage' }}</b>
+                    </span>
+                    @if($totalTagsCount > 1)
+                        <span style="font-size: 10px; font-weight: 900; background: #000; color: #fff; padding: 1px 4px; border-radius: 2px; margin: 0 2px;">
+                            {{ $index + 1 }}/{{ $totalTagsCount }}
+                        </span>
                     @endif
-                </div>
-            @endforeach
-
-            <div class="details-box" style="margin-top: 1.5mm; border-top: 1px dotted #555; padding-top: 1mm;">
-                <div class="details-row">
-                    <span>Client:</span>
-                    <span class="font-bold">{{ $order->client->name }}</span>
-                </div>
-                <div class="details-row">
-                    <span>Dépôt:</span>
-                    <span>{{ $order->order_date->format('d/m/Y') }}</span>
+                    <span>{{ $order->order_date ? $order->order_date->format('d/m/Y') : '' }}</span>
                 </div>
             </div>
-        @endif
-    </div>
+            @if($index < $totalTagsCount - 1)
+            <!-- Avance papier optimale pour la découpe entre chaque étiquette cintre -->
+            <div style="height: 12mm; width: 100%; clear: both;"></div>
+            @endif
+        </div>
+    @endforeach
 
     <!-- Auto Print Script -->
     <script>
@@ -303,14 +215,16 @@
                     }
                 }, 500);
             });
-
+        }
         @if(request('autoprint'))
-            window.addEventListener('DOMContentLoaded', () => {
-                setTimeout(() => {
-                    window.focus();
-                    window.print();
-                }, 400);
-            });
+            if (window.self === window.top && !isElectron) {
+                window.addEventListener('DOMContentLoaded', () => {
+                    setTimeout(() => {
+                        window.focus();
+                        window.print();
+                    }, 300);
+                });
+            }
         @endif
     </script>
 </body>

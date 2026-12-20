@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPayment;
+use App\Models\Service;
 use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class OrderManagementController extends Controller
@@ -24,8 +27,11 @@ class OrderManagementController extends Controller
     {
         $status = $request->input('status', 'all');
         $search = $request->input('search', '');
+        $serviceId = $request->input('service_id', '');
         $startDate = $request->input('start_date', '');
         $endDate = $request->input('end_date', '');
+
+        $services = Service::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
 
         $query = Order::with(['client', 'user', 'orderItems.service', 'orderItems.garmentItem'])
             ->orderBy('order_date', 'desc');
@@ -48,6 +54,13 @@ class OrderManagementController extends Controller
             $query->where('status', $status);
         }
 
+        // Apply service filter
+        if (!empty($serviceId) && $serviceId !== 'all') {
+            $query->whereHas('orderItems', function ($iq) use ($serviceId) {
+                $iq->where('service_id', $serviceId);
+            });
+        }
+
         // Apply date filters
         if (!empty($startDate)) {
             $query->whereDate('order_date', '>=', $startDate);
@@ -56,21 +69,68 @@ class OrderManagementController extends Controller
             $query->whereDate('order_date', '<=', $endDate);
         }
 
-        // Apply search
+        // Apply search (ticket, client, nom d'article, ou nom/code du service)
         if (!empty(trim($search))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('ticket_number', 'LIKE', "%{$search}%")
-                  ->orWhereHas('client', function ($cq) use ($search) {
-                      $cq->where('name', 'LIKE', "%{$search}%")
-                        ->orWhere('phone', 'LIKE', "%{$search}%")
-                        ->orWhere('code', 'LIKE', "%{$search}%");
+            $searchTerm = trim($search);
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('ticket_number', 'LIKE', "%{$searchTerm}%")
+                  ->orWhereHas('client', function ($cq) use ($searchTerm) {
+                      $cq->where('name', 'LIKE', "%{$searchTerm}%")
+                        ->orWhere('phone', 'LIKE', "%{$searchTerm}%")
+                        ->orWhere('code', 'LIKE', "%{$searchTerm}%");
+                  })
+                  ->orWhereHas('orderItems.garmentItem', function ($gq) use ($searchTerm) {
+                      $gq->where('name', 'LIKE', "%{$searchTerm}%");
+                  })
+                  ->orWhereHas('orderItems.service', function ($sq) use ($searchTerm) {
+                      $sq->where('name', 'LIKE', "%{$searchTerm}%")
+                         ->orWhere('code', 'LIKE', "%{$searchTerm}%");
                   });
             });
         }
 
+        // Return JSON for instant live search / suggestions
+        if ($request->ajax() || $request->wantsJson() || $request->has('live')) {
+            $orders = $query->take(50)->get();
+            $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+            $formatted = $orders->map(function ($order) use ($isAdmin) {
+                return [
+                    'id' => $order->id,
+                    'ticket_number' => $order->ticket_number,
+                    'is_express' => (bool)$order->is_express,
+                    'status' => $order->status,
+                    'status_label' => match($order->status) {
+                        'pending' => 'En cours',
+                        'ready' => 'Prêt',
+                        'partially_delivered' => 'Livr. Partielle',
+                        default => 'Livré',
+                    },
+                    'total_amount' => (float)$order->total_amount,
+                    'paid_amount' => (float)$order->paid_amount,
+                    'balance_amount' => (float)$order->balance_amount,
+                    'order_date_formatted' => $order->order_date ? $order->order_date->format('d/m/Y H:i') : '',
+                    'delivery_date_formatted' => $order->target_delivery_date ? $order->target_delivery_date->format('d/m/Y') : '',
+                    'services' => $order->orderItems->pluck('service.name')->filter()->unique()->values()->all(),
+                    'client' => $order->client ? [
+                        'id' => $order->client->id,
+                        'name' => $order->client->name,
+                        'phone' => $order->client->phone,
+                        'code' => $order->client->code,
+                    ] : null,
+                    'can_edit' => $isAdmin && $order->status === 'pending',
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'orders' => $orders,
+                'formatted' => $formatted,
+            ]);
+        }
+
         $orders = $query->paginate(20)->withQueryString();
 
-        return view('orders.index', compact('orders', 'status', 'search', 'startDate', 'endDate'));
+        return view('orders.index', compact('orders', 'status', 'search', 'serviceId', 'startDate', 'endDate', 'services'));
     }
 
     /**
@@ -230,6 +290,19 @@ class OrderManagementController extends Controller
             $order->is_paid = true;
         }
 
+        // Record real-time cash payment for delivery balance
+        if ($cashCollected > 0) {
+            OrderPayment::create([
+                'order_id' => $order->id,
+                'user_id' => Auth::id() ?: $order->user_id,
+                'amount' => $cashCollected,
+                'payment_type' => 'delivery_balance',
+                'payment_method' => 'cash',
+                'payment_date' => $now,
+                'notes' => 'Règlement solde au retrait',
+            ]);
+        }
+
         // Refresh items to check overall order status
         $order->load('orderItems');
         $allDelivered = $order->orderItems->isNotEmpty() && $order->orderItems->every(function ($oi) {
@@ -277,12 +350,24 @@ class OrderManagementController extends Controller
             ], 422);
         }
 
+        $now = now();
         $order->paid_amount += $cashCollected;
         $order->balance_amount = max(0, $order->total_amount - $order->paid_amount);
 
         if ($order->balance_amount <= 0) {
             $order->is_paid = true;
         }
+
+        // Record real-time cash payment for credit settlement
+        OrderPayment::create([
+            'order_id' => $order->id,
+            'user_id' => Auth::id() ?: $order->user_id,
+            'amount' => $cashCollected,
+            'payment_type' => 'credit_settlement',
+            'payment_method' => 'cash',
+            'payment_date' => $now,
+            'notes' => 'Règlement de crédit',
+        ]);
 
         $order->save();
         $order->load(['client', 'user', 'orderItems.service', 'orderItems.garmentItem']);

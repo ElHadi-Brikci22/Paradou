@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Outline of where button was -->
+  <circle cx="80" cy="80" r="32" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <!-- Loose torn threads sticking out -->
+  <circle cx="80" cy="80" r="5" fill="#b91c1c"/>
+  <path d="M80 80 Q65 65 55 75" stroke="#ef4444" stroke-width="2" fill="none"/>
+  <path d="M80 80 Q95 90 105 85" stroke="#ef4444" stroke-width="2" fill="none"/>
+  <path d="M80 80 Q75 100 85 105" stroke="#ef4444" stroke-width="2" fill="none"/>
+  <path d="M80 80 Q90 60 85 50" stroke="#ef4444" stroke-width="2" fill="none"/>
+  <!-- Alert cross -->
+  <circle cx="108" cy="52" r="14" fill="#ef4444"/>
+  <path d="M102 46 L114 58 M114 46 L102 58" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

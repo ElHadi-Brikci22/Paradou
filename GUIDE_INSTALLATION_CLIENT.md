@@ -13,33 +13,45 @@ Ce guide explique étape par étape comment installer et configurer l'applicatio
 
 ---
 
-## 2. Étapes d'Installation chez le Client
+## 2. Étapes d'Installation chez le Client (Si Laragon est déjà présent)
 
-### Étape 1 : Installer Laragon et Copier le Projet
-1. Installez Laragon sur `C:\laragon`.
-2. Ouvrez Laragon et cliquez sur **« Tout Démarrer »**.
-3. Placez le dossier du projet dans le répertoire `www` :
-   `C:\laragon\www\Paradou` (ou `C:\laragon\www\msk-dry-plus`).
+Puisque le client a déjà Laragon, vous n'avez besoin que de **4 étapes simples de 30 secondes** :
 
-### Étape 2 : Importer la Base de Données
-1. Dans Laragon, cliquez sur **« Terminal »**.
-2. Exécutez simplement la commande :
-   ```cmd
-   mysql -u root < C:\laragon\www\Paradou\database.sql
-   ```
-   *(Ou importez le fichier `database.sql` via HeidiSQL).*
+### Étape 1 : Copier le dossier
+1. Copiez le dossier généré **`Paradou_Client_Production`** (vous pouvez le renommer en **`Paradou`**).
+2. Collez-le dans le répertoire `www` de Laragon :  
+   👉 `C:\laragon\www\Paradou`
+3. Ouvrez Laragon et cliquez sur le bouton **« Tout Démarrer »** (pour que MySQL soit actif).
 
-### Étape 3 : Créer le Raccourci sur le Bureau
-1. Allez dans le dossier `C:\laragon\www\Paradou\`.
-2. Double-cliquez sur le fichier :
-   👉 **`Creer_Raccourci_Bureau.bat`**
-3. Un raccourci nommé **« MSK DRY PLUS - Caisse »** avec le logo de l'application apparaît instantanément sur le Bureau de l'ordinateur.
+---
 
-### Étape 4 : Configurer l'Imprimante Ticket (Impression Directe)
-1. Branchez votre imprimante thermique en USB et installez son pilote Windows.
-2. Dans **Paramètres Windows** > **Imprimantes et scanners**, définissez l'imprimante thermique comme **« Imprimante par défaut »**.
-3. Réglez le format de papier sur **80 mm** dans les préférences d'impression.
-4. L'impression automatique sans boîte de dialogue est déjà activée dans le lanceur.
+### Étape 2 : Installer l'Application Desktop Electron (1 clic)
+1. Ouvrez le dossier `C:\laragon\www\Paradou\`.
+2. Double-cliquez sur :  
+   👉 **`1_Installer_Application_Desktop.bat`**
+3. Cliquez sur *Suivant* / *Installer*. L'application tactile native s'installe en quelques secondes.
+
+---
+
+### Étape 3 : Importer la Base de Données (1 clic)
+1. Toujours dans le dossier `C:\laragon\www\Paradou\`.
+2. Double-cliquez simplement sur :  
+   👉 **`2_Importer_Base_De_Donnees.bat`**  
+*(Le script détecte MySQL automatiquement et importe tout le catalogue, les rubriques et les utilisateurs sans taper aucune commande).*
+
+---
+
+### Étape 4 : Créer le Raccourci sur le Bureau (1 clic)
+1. Double-cliquez sur :  
+   👉 **`3_Creer_Raccourci_Bureau.bat`**
+2. Le raccourci officiel **« Paradou POS - Caisse »** avec l'icône de l'application apparaît sur le Bureau.
+
+---
+
+### Étape 5 : Brancher l'Imprimante Thermique (Optionnel)
+1. Branchez votre imprimante thermique 80mm en USB.
+2. Dans Windows, définissez-la comme **« Imprimante par défaut »** (Format 80 mm).
+3. L'application Electron gère l'impression silencieuse directe sans fenêtre de dialogue.
 
 ---
 

@@ -21,6 +21,7 @@ class ExpenseController extends Controller
             'expense_date' => 'required|date',
             'notes' => 'nullable|string|max:500',
             'user_id' => 'nullable|exists:users,id',
+            'beneficiary_user_id' => 'nullable|exists:users,id',
         ]);
 
         if ($validated['category'] === '__custom__') {
@@ -38,7 +39,7 @@ class ExpenseController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Charge enregistrée avec succès.',
-                'expense' => $expense->load('user'),
+                'expense' => $expense->load(['user', 'beneficiary']),
             ]);
         }
 

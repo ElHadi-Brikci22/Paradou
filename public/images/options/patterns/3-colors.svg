@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <g clip-path="url(#clip-tri)">
+    <clipPath id="clip-tri"><rect x="16" y="16" width="128" height="128" rx="14"/></clipPath>
+    <rect x="16" y="16" width="43" height="128" fill="#2563eb"/>
+    <rect x="59" y="16" width="43" height="128" fill="#ffffff"/>
+    <rect x="102" y="16" width="43" height="128" fill="#dc2626"/>
+  </g>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="none" stroke="#0f172a" stroke-opacity="0.1" stroke-width="2"/>
+</svg>

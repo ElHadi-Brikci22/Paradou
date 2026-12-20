@@ -32,47 +32,72 @@
     input[type="date"]::-webkit-calendar-picker-indicator:hover {
         opacity: 1;
     }
+    #order-search-suggestions {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+    .theme-light #order-search-suggestions {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    .theme-light #order-search-suggestions .bg-slate-800\/90,
+    .theme-light #order-search-suggestions .bg-slate-950\/90 {
+        background-color: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+    }
+    .theme-light #order-search-suggestions .order-suggestion-item:hover {
+        background-color: #f1f5f9 !important;
+    }
+    .theme-light #order-search-suggestions .text-white,
+    .theme-light #order-search-suggestions .text-slate-200 {
+        color: #0f172a !important;
+    }
+    .theme-light .order-service-badge {
+        background-color: #eef2ff !important;
+        color: #4338ca !important;
+        border-color: #c7d2fe !important;
+    }
 </style>
 @endsection
 
 @section('content')
 <div class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">
     <!-- Filters & Search sub-bar -->
-    <div class="bg-slate-800/40 p-4 border-b border-slate-700/50 shrink-0 flex flex-col md:flex-row gap-4 items-center justify-between">
+    <div class="bg-slate-800/40 p-4 border-b border-slate-700/50 shrink-0 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <!-- Status Tabs -->
-        <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
-            <a href="{{ route('orders.index', ['status' => 'all', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'all' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+        <div class="flex gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
+            <a href="{{ route('orders.index', ['status' => 'all', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'all' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 Toutes les commandes
             </a>
-            <a href="{{ route('orders.index', ['status' => 'express', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'express' ? 'bg-rose-600 text-white shadow-md shadow-rose-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'express', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'express' ? 'bg-rose-600 text-white shadow-md shadow-rose-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 ⚡ Express
             </a>
-            <a href="{{ route('orders.index', ['status' => 'pending', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'pending' ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'pending', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'pending' ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 En préparation
             </a>
-            <a href="{{ route('orders.index', ['status' => 'ready', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'ready' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'ready', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'ready' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 Prêtes pour retrait
             </a>
-            <a href="{{ route('orders.index', ['status' => 'partially_delivered', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'partially_delivered' ? 'bg-purple-600 text-white shadow-md shadow-purple-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'partially_delivered', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'partially_delivered' ? 'bg-purple-600 text-white shadow-md shadow-purple-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 Partiellement livrées
             </a>
-            <a href="{{ route('orders.index', ['status' => 'delivered', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'delivered' ? 'bg-blue-600 text-white shadow-md shadow-blue-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'delivered', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 {{ $status === 'delivered' ? 'bg-blue-600 text-white shadow-md shadow-blue-600/10' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                 Livrées / Clôturées
             </a>
-            <a href="{{ route('orders.index', ['status' => 'credit', 'search' => $search, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-               class="px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 flex items-center space-x-1.5 {{ $status === 'credit' ? 'bg-amber-600 text-white shadow-md shadow-amber-600/10' : 'bg-slate-800 text-amber-400 hover:bg-slate-700' }}">
+            <a href="{{ route('orders.index', ['status' => 'credit', 'search' => $search, 'service_id' => $serviceId, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
+               class="order-status-tab-link px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors shrink-0 flex items-center space-x-1.5 {{ $status === 'credit' ? 'bg-amber-600 text-white shadow-md shadow-amber-600/10' : 'bg-slate-800 text-amber-400 hover:bg-slate-700' }}">
                 <span>💳 Livrées à Crédit</span>
             </a>
         </div>
 
         <!-- Search & Date Filter Form -->
-        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto justify-end items-stretch sm:items-center">
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto justify-end items-stretch sm:items-center">
             <form method="GET" action="{{ route('orders.index') }}" class="flex flex-col sm:flex-row gap-2 shrink-0 items-stretch sm:items-center">
                 <input type="hidden" name="status" value="{{ $status }}">
                 
@@ -104,7 +129,7 @@
                         </div>
                         <div class="flex justify-between items-center pt-2.5 border-t border-slate-700/60">
                             @if($startDate || $endDate)
-                                <a href="{{ route('orders.index', ['status' => $status, 'search' => $search]) }}" class="text-[10px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">
+                                <a href="{{ route('orders.index', ['status' => $status, 'search' => $search, 'service_id' => $serviceId]) }}" class="text-[10px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">
                                     Effacer
                                 </a>
                             @else
@@ -117,38 +142,80 @@
                     </div>
                 </div>
 
-                <!-- Text Search -->
-                <div class="relative w-full sm:w-56">
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Rechercher ticket, client..." 
-                           class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-14 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    @if($search)
-                        <a href="{{ route('orders.index', ['status' => $status, 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="absolute right-8 top-2.5 text-slate-500 hover:text-slate-300" title="Effacer texte">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </a>
-                    @endif
+                <!-- Service Filter Dropdown -->
+                <div class="relative shrink-0">
+                    <select name="service_id" id="order-service-filter"
+                            class="w-full sm:w-44 bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-lg px-2.5 py-2 text-xs text-slate-200 font-semibold focus:outline-none focus:border-indigo-500 transition-all cursor-pointer"
+                            title="Filtrer par service">
+                        <option value="">Tous les services</option>
+                        @foreach($services as $srv)
+                            <option value="{{ $srv->id }}" {{ (string)$serviceId === (string)$srv->id ? 'selected' : '' }}>
+                                {{ $srv->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Text Search with Instant Live Search & Suggestions -->
+                <div class="relative w-full sm:w-64 md:w-72" id="order-search-container">
+                    <input type="text" id="order-live-search" name="search" value="{{ $search }}" 
+                           placeholder="Ticket, client, tél, article, service..." 
+                           autocomplete="off"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-3 pr-14 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all shadow-inner">
+                    
+                    <!-- Search spinner indicator -->
+                    <span id="order-search-spinner" class="hidden absolute right-8 top-2.5 text-indigo-400 animate-spin text-xs">⟳</span>
+
+                    <!-- Clear search button -->
+                    <button type="button" id="order-search-clear-btn" onclick="clearLiveOrderSearch()" 
+                            class="{{ empty($search) ? 'hidden' : '' }} absolute right-8 top-2 text-slate-400 hover:text-rose-400 transition-colors p-1 cursor-pointer" 
+                            title="Effacer la recherche">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
                     <button type="submit" class="absolute right-2.5 top-2.5 text-slate-500 hover:text-slate-300">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </button>
+
+                    <!-- Instant Suggestion Dropdown Panel -->
+                    <div id="order-search-suggestions" 
+                         class="hidden absolute right-0 top-full mt-1.5 w-[380px] sm:w-[440px] max-w-[94vw] bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-xl shadow-2xl z-50 overflow-hidden flex flex-col">
+                        <div class="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400 select-none">
+                            <span class="font-bold uppercase tracking-wider flex items-center gap-1.5 text-indigo-400">
+                                <span>⚡ Suggestions instantanées</span>
+                            </span>
+                            <span id="order-suggestions-count-badge" class="font-mono text-[10px] bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 px-2 py-0.5 rounded-full font-bold">0 résultat</span>
+                        </div>
+                        <div id="order-suggestions-list" class="max-h-[340px] overflow-y-auto divide-y divide-slate-800/60 no-scrollbar">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                        <div class="px-3.5 py-1.5 bg-slate-950/90 border-t border-slate-800/80 text-[10px] text-slate-400 flex items-center justify-between select-none">
+                            <span>💡 Cliquez sur un ticket pour l'ouvrir immédiatement</span>
+                            <span class="font-mono text-[9px] text-slate-500">Échap pour masquer</span>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Orders Table (Scrollable container) -->
-    <div class="flex-1 overflow-y-auto p-6">
-        @if($orders->isEmpty())
-            <div class="flex flex-col items-center justify-center h-full text-slate-500 py-12">
-                <svg class="h-16 w-16 mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                </svg>
-                <p class="font-display font-medium text-lg">Aucun ticket trouvé</p>
-                <p class="text-xs">Essayez d'élargir vos filtres ou termes de recherche.</p>
-            </div>
-        @else
+    <div class="flex-1 overflow-y-auto p-6" id="orders-container-wrapper">
+        <!-- Empty State Container -->
+        <div id="orders-empty-state" class="{{ $orders->isEmpty() ? '' : 'hidden' }} flex flex-col items-center justify-center h-full text-slate-500 py-12">
+            <svg class="h-16 w-16 mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <p class="font-display font-medium text-lg">Aucun ticket trouvé</p>
+            <p class="text-xs">Essayez d'élargir vos filtres ou termes de recherche.</p>
+        </div>
+
+        <!-- Table & Results Wrapper -->
+        <div id="orders-table-wrapper" class="{{ $orders->isEmpty() ? 'hidden' : '' }}">
             @if(auth()->user()->role === 'admin')
                 <!-- Bulk Action Panel -->
                 <div id="bulk-action-panel" class="hidden mb-4 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center justify-between transition-all">
@@ -186,7 +253,7 @@
                             <th class="py-3 px-4 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-800/50 text-xs">
+                    <tbody id="orders-table-body" class="divide-y divide-slate-800/50 text-xs">
                         @foreach($orders as $order)
                             <tr onclick="handleOrderRowClick(event, {{ $order->id }})" class="hover:bg-slate-800/40 transition-colors cursor-pointer group">
                                 @if(auth()->user()->role === 'admin')
@@ -196,16 +263,31 @@
                                 @endif
                                 <td class="py-3.5 px-4 font-mono font-bold text-slate-200 group-hover:text-indigo-400 transition-colors">
                                     #{{ $order->ticket_number }}
+                                    @if($order->is_wholesale || str_starts_with(strtoupper($order->ticket_number), 'GR-'))
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase tracking-wider ml-1">Gros</span>
+                                    @endif
                                     @if($order->is_express)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse uppercase tracking-wider ml-1">Express</span>
                                     @endif
+                                    @php
+                                        $orderServices = $order->orderItems->pluck('service.name')->filter()->unique()->values();
+                                    @endphp
+                                    @if($orderServices->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1 mt-1 font-sans">
+                                            @foreach($orderServices as $srvName)
+                                                <span class="order-service-badge inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                                    {{ $srvName }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <div class="font-bold text-white group-hover:text-indigo-200 transition-colors">{{ $order->client->name }}</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">Code: {{ $order->client->code }} {{ $order->client->phone ? ' | Tél: '.$order->client->phone : '' }}</div>
+                                    <div class="font-bold text-white group-hover:text-indigo-200 transition-colors">{{ $order->client ? $order->client->name : 'Client' }}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono">Code: {{ $order->client ? $order->client->code : '' }} {{ ($order->client && $order->client->phone) ? ' | Tél: '.$order->client->phone : '' }}</div>
                                 </td>
-                                <td class="py-3.5 px-4 text-slate-300">{{ $order->order_date->format('d/m/Y H:i') }}</td>
-                                <td class="py-3.5 px-4 font-bold text-indigo-300">{{ $order->target_delivery_date->format('d/m/Y') }}</td>
+                                <td class="py-3.5 px-4 text-slate-300">{{ $order->order_date ? $order->order_date->format('d/m/Y H:i') : '' }}</td>
+                                <td class="py-3.5 px-4 font-bold text-indigo-300">{{ $order->target_delivery_date ? $order->target_delivery_date->format('d/m/Y') : '' }}</td>
                                 <td class="py-3.5 px-4 font-bold text-slate-100 font-mono"><span id="order-total-{{ $order->id }}">{{ number_format($order->total_amount, 0, '.', '') }}</span> DA</td>
                                 <td class="py-3.5 px-4">
                                     <div class="text-slate-300 font-mono">Payé: <span id="order-paid-{{ $order->id }}">{{ number_format($order->paid_amount, 0, '.', '') }}</span> DA</div>
@@ -278,394 +360,18 @@
             </div>
             
             <!-- Pagination links -->
-            <div class="mt-6">
+            <div id="orders-pagination-container" class="mt-6">
                 {{ $orders->links() }}
             </div>
-        @endif
-    </div>
-</div>
-
-<!-- ================= ORDER DETAIL & DELIVERY MODAL ================= -->
-<div id="order-modal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-[600px] max-h-[85vh] flex flex-col shadow-2xl overflow-hidden transform scale-100 transition-all">
-        <!-- Header -->
-        <div class="px-6 py-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-            <div>
-                <h3 class="text-base font-bold text-white font-display">Ticket N° <span id="modal-ticket-no" class="font-mono">081916</span></h3>
-                <p class="text-xs text-slate-400">Client : <span id="modal-client-name" class="font-bold">Merad</span></p>
-            </div>
-            <div class="flex items-center space-x-3">
-                @if(auth()->user()->role === 'admin')
-                    <a id="modal-edit-order-link" href="#" 
-                       class="hidden text-amber-500 hover:text-amber-400 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer" title="Modifier la commande">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                    </a>
-                    <button onclick="deleteOrder(currentOrder.id, currentOrder.ticket_number, true)" 
-                            class="text-rose-500 hover:text-rose-400 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer" title="Supprimer la commande">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                    </button>
-                @endif
-                <button type="button" 
-                        onclick="event.stopPropagation(); openTicketPreview(currentOrder ? currentOrder.id : null, currentOrder ? currentOrder.ticket_number : '')" 
-                        class="text-sky-400 hover:text-sky-300 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer transition-all shadow-sm" title="Aperçu du Ticket (Reçu / Cintre)">
-                    <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                </button>
-                <button onclick="printOrder(currentOrder.id, 'ticket')" 
-                        class="text-indigo-400 hover:text-indigo-300 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer" title="Imprimer Reçu Client">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                </button>
-                <button onclick="printOrder(currentOrder.id, 'tags')" 
-                        class="text-amber-500 hover:text-amber-400 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer" title="Imprimer Étiquettes Cintres">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20h12a2 2 0 002-2V9a2 2 0 00-2-2H6a2 2 0 00-2 2v9a2 2 0 002 2z" />
-                    </svg>
-                </button>
-                {{-- Bouton WhatsApp modal temporairement commenté --}}
-                {{-- <button id="modal-whatsapp-btn" onclick="triggerModalWhatsApp()" 
-                        class="hidden text-emerald-400 hover:text-emerald-300 p-1.5 bg-slate-700/50 hover:bg-slate-700 rounded-lg border border-slate-600 cursor-pointer" title="Notifier via WhatsApp">
-                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.458 3.414 1.258 4.86L2.001 22l5.342-1.401a9.92 9.92 0 0 0 4.669 1.178h.005c5.506 0 9.988-4.482 9.988-9.988C22 6.482 17.518 2 12.012 2zm6.208 14.194c-.273.766-1.579 1.482-2.164 1.554-.5.06-1.157.087-2.735-.536-2.022-.797-3.324-2.859-3.425-2.993-.102-.134-.817-1.084-.817-2.069 0-.985.518-1.468.702-1.661.184-.193.4-.241.533-.241H11c.102 0 .239-.038.375.292.136.33.461 1.127.502 1.21.041.083.068.179.014.288-.055.109-.082.179-.164.275-.082.096-.172.215-.246.29-.089.09-.181.187-.078.363.102.176.452.747.969 1.206.666.592 1.229.776 1.405.864.177.088.279.073.383-.046.104-.12.443-.514.562-.69.119-.176.239-.147.4-.087.162.06 1.025.483 1.222.581.197.098.328.147.376.228.048.081.048.468-.225 1.234z"/>
-                    </svg>
-                </button> --}}
-                <button onclick="closeOrderDetailModal()" class="text-slate-400 hover:text-white">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- Content -->
-        <div class="p-6 overflow-y-auto space-y-6 flex-1">
-            <!-- Items list with checkboxes -->
-            <div>
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Articles déposés (À marquer prêts)</span>
-                    <span id="modal-articles-total-count" class="text-[10px] font-bold font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full">0 article</span>
-                </div>
-                <div class="space-y-3" id="modal-items-container">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <!-- Order Total Weight Banner (If applicable) -->
-            <div id="modal-order-weight-banner" class="hidden p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center justify-between text-amber-400">
-                <span class="text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5">
-                    <span>⚖️</span>
-                    <span>Poids Total Commande (Au Kilo)</span>
-                </span>
-                <span id="modal-order-weight-value" class="text-xs font-mono font-black">0.00 kg</span>
-            </div>
-
-            <!-- Total billing summary -->
-            <div class="p-4 bg-slate-900/60 rounded-xl border border-slate-700/50 grid grid-cols-3 gap-4 text-center font-mono">
-                <div>
-                    <p class="text-[10px] text-slate-500 uppercase">Montant Net</p>
-                    <p id="modal-total-amount" class="text-base font-bold text-white mt-1">1910 DA</p>
-                </div>
-                <div>
-                    <p class="text-[10px] text-slate-500 uppercase">Acompte versé</p>
-                    <p id="modal-paid-amount" class="text-base font-bold text-emerald-500 mt-1">0 DA</p>
-                </div>
-                <div>
-                    <p class="text-[10px] text-slate-500 uppercase">Solde restant</p>
-                    <p id="modal-balance-amount" class="text-base font-bold text-amber-500 mt-1">1910 DA</p>
-                </div>
-            </div>
-
-            <!-- Delivery panel (Visible if not already delivered) -->
-            <div id="modal-delivery-section" class="p-4 bg-indigo-600/10 border border-indigo-500/20 rounded-xl space-y-3">
-                <div class="flex items-center justify-between">
-                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Finaliser le Retrait & Livraison</h4>
-                    <span class="text-[11px] text-slate-400">Préparez les articles puis cliquez sur Livrer</span>
-                </div>
-
-                <!-- Action buttons: Modifier (Sauvegarder) & Livraison -->
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <button type="button" id="modal-save-changes-btn" onclick="saveOrderModalChanges()" 
-                            class="w-full bg-amber-600 hover:bg-amber-500 active:translate-y-0.5 text-white font-display font-bold py-2.5 px-4 rounded-xl shadow-lg shadow-amber-600/10 transition-all flex items-center justify-center space-x-2 cursor-pointer">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Modifier</span>
-                    </button>
-
-                    <button type="button" id="modal-submit-delivery-btn" onclick="openDeliveryPaymentModal()" 
-                            class="w-full bg-emerald-600 hover:bg-emerald-500 active:translate-y-0.5 text-white font-display font-bold py-2.5 px-4 rounded-xl shadow-lg shadow-emerald-600/10 transition-all flex items-center justify-center space-x-2 cursor-pointer">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span id="modal-delivery-btn-text">Livrer articles prêts</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Settle Credit section (Visible if completely delivered with remaining balance) -->
-            <div id="modal-credit-settle-section" class="hidden p-4 bg-amber-500/10 border border-amber-500/25 rounded-xl space-y-3">
-                <div>
-                    <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-1.5">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                        <span>Règlement du Solde Restant (Crédit)</span>
-                    </h4>
-                    <p class="text-[11px] text-slate-300 mt-1">Ce ticket a été remis au client avec un crédit. Solde restant impayé : <span id="credit-settle-balance" class="font-bold text-amber-400 font-mono">0 DA</span>.</p>
-                </div>
-
-                <div class="flex items-center justify-between gap-4 pt-1">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-xs text-slate-400">Montant Reçu (DA):</span>
-                        <input type="number" id="credit-settle-input" value="0" min="1" 
-                               class="w-32 bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1 text-sm font-bold text-right text-white focus:outline-none focus:border-amber-500">
-                    </div>
-
-                    <button type="button" id="credit-settle-btn" onclick="submitCreditSettlement()" 
-                            class="bg-amber-600 hover:bg-amber-500 active:translate-y-0.5 text-white font-display font-bold py-2 px-4 rounded-xl shadow-lg shadow-amber-600/10 transition-all flex items-center space-x-2 cursor-pointer text-xs">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span>Encaisser & Solder</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Already delivered label -->
-            <div id="modal-delivered-alert" class="hidden p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl text-center text-xs font-bold text-blue-400 uppercase">
-                Ce ticket a été totalement retiré et clôturé le <span id="modal-delivered-date" class="font-mono">29/09/2021 à 12:00</span>.
-            </div>
         </div>
     </div>
 </div>
 
-<!-- ================= DELIVERY PAYMENT & CREDIT MODAL ================= -->
-<div id="delivery-payment-modal" class="hidden fixed inset-0 bg-slate-950/85 flex items-center justify-center p-4" style="backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 60;">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl overflow-hidden flex flex-col space-y-5 animate-in fade-in zoom-in duration-150">
-        
-        <!-- Header -->
-        <div class="flex items-start justify-between border-b border-slate-700/80 pb-4">
-            <div class="flex items-center space-x-3">
-                <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xl flex items-center justify-center">
-                    💰
-                </div>
-                <div>
-                    <div class="flex items-center space-x-2">
-                        <h3 class="text-base font-bold text-white font-display">Paiement & Livraison</h3>
-                        <span id="pay-modal-ticket-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">N° 000000</span>
-                    </div>
-                    <div class="flex items-center space-x-2 mt-1">
-                        <span class="text-xs text-slate-400">Client :</span>
-                        <span id="pay-modal-client-name" class="text-xs font-bold text-slate-200">Nom du client</span>
-                        <span id="pay-modal-client-type-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-700 text-slate-300">Enregistré</span>
-                    </div>
-                </div>
-            </div>
-            <button onclick="closeDeliveryPaymentModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition-colors cursor-pointer">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+@include('orders.partials.order-detail-modal')
 
-        <!-- Financial Breakdown Strip -->
-        <div class="p-3.5 bg-slate-900/70 border border-slate-700/60 rounded-xl grid grid-cols-3 gap-2 text-center font-mono">
-            <div>
-                <p class="text-[10px] text-slate-400 uppercase font-sans font-medium">Montant Net</p>
-                <p id="pay-modal-total-amount" class="text-sm font-bold text-white mt-0.5">0 DA</p>
-            </div>
-            <div>
-                <p class="text-[10px] text-slate-400 uppercase font-sans font-medium">Acompte Versé</p>
-                <p id="pay-modal-paid-amount" class="text-sm font-bold text-emerald-400 mt-0.5">0 DA</p>
-            </div>
-            <div>
-                <p class="text-[10px] text-slate-400 uppercase font-sans font-medium">Solde Restant</p>
-                <p id="pay-modal-balance-amount" class="text-sm font-bold text-amber-400 mt-0.5">0 DA</p>
-            </div>
-        </div>
+@include('orders.partials.delivery-payment-modal')
 
-        <!-- Cash input container (if balance > 0) -->
-        <div id="pay-modal-cash-container" class="space-y-3">
-            <div>
-                <label for="pay-modal-cash-input" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                    <span>Montant Reçu du Client</span>
-                    <span class="text-[11px] font-normal text-slate-400">en Dinars (DA)</span>
-                </label>
-                <div class="relative">
-                    <input type="number" id="pay-modal-cash-input" min="0" step="any"
-                           oninput="onPayModalCashInput()"
-                           onkeydown="if(event.key === 'Enter') { event.preventDefault(); submitDeliveryWithPayment(); }"
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xl font-bold font-mono text-right text-emerald-400 focus:outline-none focus:border-emerald-500 transition-colors"
-                           placeholder="0">
-                    <span class="absolute left-4 top-3.5 text-sm font-bold text-slate-500">DA</span>
-                </div>
-            </div>
-
-            <!-- Quick shortcut buttons -->
-            <div class="flex items-center space-x-2 pt-0.5" id="pay-modal-quick-buttons">
-                <button type="button" onclick="setPayModalAmount('exact')" 
-                        class="flex-1 py-1.5 px-2 bg-slate-700/60 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-bold text-slate-200 transition-all cursor-pointer text-center">
-                    Solde Exact (<span id="pay-modal-quick-exact">0</span> DA)
-                </button>
-                <button type="button" onclick="setPayModalAmount(500)" 
-                        class="py-1.5 px-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-bold text-slate-200 transition-all cursor-pointer">
-                    500 DA
-                </button>
-                <button type="button" onclick="setPayModalAmount(1000)" 
-                        class="py-1.5 px-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-bold text-slate-200 transition-all cursor-pointer">
-                    1000 DA
-                </button>
-                <button type="button" onclick="setPayModalAmount(2000)" 
-                        class="py-1.5 px-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-bold text-slate-200 transition-all cursor-pointer">
-                    2000 DA
-                </button>
-            </div>
-
-            <!-- Real-time calculation feedback (Change to return / Credit report / Warning) -->
-            <div id="pay-modal-change-box" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between text-xs">
-                <span class="text-emerald-300 font-semibold flex items-center space-x-1.5">
-                    <span>💵</span>
-                    <span>Monnaie à rendre au client :</span>
-                </span>
-                <span id="pay-modal-change-val" class="font-mono font-bold text-emerald-300 text-sm">0 DA</span>
-            </div>
-
-            <div id="pay-modal-partial-box" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between text-xs">
-                <span class="text-amber-300 font-semibold flex items-center space-x-1.5">
-                    <span>📝</span>
-                    <span>Reste différé en crédit :</span>
-                </span>
-                <span id="pay-modal-partial-val" class="font-mono font-bold text-amber-300 text-sm">0 DA</span>
-            </div>
-
-            <div id="pay-modal-guest-warning" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-start space-x-2 text-xs text-rose-300">
-                <span class="text-rose-400 mt-0.5">⚠️</span>
-                <span><strong>Client Passager :</strong> Crédit refusé. Le solde intégral doit être payé pour pouvoir retirer la commande.</span>
-            </div>
-        </div>
-
-        <!-- Zero balance notice (when order is already fully paid) -->
-        <div id="pay-modal-zero-balance-box" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-center text-xs text-emerald-400 font-bold space-y-1">
-            <p class="text-base">✅ Solde Intégralement Réglé</p>
-            <p class="text-slate-300 font-normal">Aucun paiement restant. Cliquez ci-dessous pour confirmer la remise et finaliser la livraison.</p>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="border-t border-slate-700/80 pt-4 space-y-2.5">
-            <div class="grid grid-cols-2 gap-3" id="pay-modal-buttons-grid">
-                <!-- Button Credit (ONLY visible for registered clients!) -->
-                <button type="button" id="pay-modal-credit-btn" onclick="submitDeliveryAsCredit()"
-                        class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:translate-y-0.5 text-white font-bold font-display text-xs shadow-lg shadow-amber-600/10 transition-all flex items-center justify-center space-x-2 cursor-pointer">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Crédit (0 DA perçu)</span>
-                </button>
-
-                <!-- Button Encaisser & Livrer -->
-                <button type="button" id="pay-modal-submit-btn" onclick="submitDeliveryWithPayment()"
-                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:translate-y-0.5 text-white font-bold font-display text-xs shadow-lg shadow-emerald-600/10 transition-all flex items-center justify-center space-x-2 cursor-pointer col-span-1">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span id="pay-modal-submit-btn-text">Encaisser & Livrer</span>
-                </button>
-            </div>
-
-            <!-- Cancel / Back Button -->
-            <button type="button" onclick="closeDeliveryPaymentModal()"
-                    class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-700/40 transition-colors text-center cursor-pointer">
-                Retour
-            </button>
-        </div>
-
-    </div>
-</div>
-
-<!-- ================= CARPET MEASUREMENT MODAL ================= -->
-<div id="carpet-measure-modal" class="hidden fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 100;">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl overflow-hidden flex flex-col space-y-4">
-        <!-- Header -->
-        <div class="flex items-center justify-between border-b border-slate-700/80 pb-3">
-            <div class="flex items-center space-x-2.5">
-                <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-400 text-lg">
-                    📏
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-slate-100 uppercase tracking-wide font-display">Métrage du Tapis</h3>
-                    <p id="carpet-modal-item-name" class="text-xs text-indigo-400 font-semibold">Tapis</p>
-                </div>
-            </div>
-            <button onclick="closeCarpetMeasureModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Form fields -->
-        <div class="space-y-4">
-            <input type="hidden" id="carpet-measure-item-id">
-            
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Longueur (mètres)</label>
-                    <div class="relative">
-                        <input type="number" id="carpet-length-input" step="0.01" min="0.1" placeholder="Ex: 3.00" oninput="calculateCarpetAreaAndPrice()"
-                               class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-100 focus:outline-none pr-8">
-                        <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-mono">m</span>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Largeur (mètres)</label>
-                    <div class="relative">
-                        <input type="number" id="carpet-width-input" step="0.01" min="0.1" placeholder="Ex: 2.00" oninput="calculateCarpetAreaAndPrice()"
-                               class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-100 focus:outline-none pr-8">
-                        <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-mono">m</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Calculated Area & Price Summary Box -->
-            <div class="bg-slate-900/80 border border-indigo-500/20 rounded-xl p-4 space-y-2.5">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-400 font-medium">Surface calculée :</span>
-                    <span id="carpet-area-display" class="font-mono font-black text-indigo-300 text-sm">0.00 m²</span>
-                </div>
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-400 font-medium">Prix unitaire au m² :</span>
-                    <span id="carpet-unit-price-display" class="font-mono font-bold text-slate-200">0 DA/m²</span>
-                </div>
-                <div class="border-t border-slate-800 pt-2 flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Montant Total du Tapis :</span>
-                    <span id="carpet-total-price-display" class="font-mono font-black text-emerald-400 text-base">0 DA</span>
-                </div>
-            </div>
-
-            <p class="text-[11px] text-slate-400 leading-relaxed italic">
-                ℹ️ La validation enregistrera ces dimensions, mettra à jour le montant exact de la commande et marquera ce tapis comme <strong>Prêt</strong> pour retrait.
-            </p>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center justify-end space-x-3 pt-2">
-            <button type="button" onclick="closeCarpetMeasureModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-700/50 hover:bg-slate-700 transition-colors">
-                Annuler
-            </button>
-            <button type="button" id="save-carpet-dimensions-btn" onclick="submitCarpetDimensions()" 
-                    class="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 active:translate-y-0.5 transition-all flex items-center space-x-2 cursor-pointer">
-                <span>✓ Enregistrer & Marquer Prêt</span>
-            </button>
-        </div>
-    </div>
-</div>
+@include('orders.partials.carpet-measure-modal')
 
 <!-- ================= TOAST NOTIFICATION CONTAINER (Top Right) ================= -->
 <div id="toast-container" class="fixed top-20 right-6 space-y-3 w-80 pointer-events-none" style="z-index: 99999;">
@@ -824,11 +530,15 @@
             const garment = item.garment_item || item.garmentItem || {};
             const srv = item.service || {};
 
-            const isCarpet = (garment.is_carpet) || 
+            const gName = (garment.name || '').toLowerCase();
+            const isExcludedCarpet = gName.includes('lit') || gName.includes('bain') || gName.includes('prier') || gName.includes('prière') || gName.includes('decent') || gName.includes('descend') || (garment.unit_type === 'piece' && !garment.is_carpet);
+
+            const isCarpet = !isExcludedCarpet && (
+                             (garment.is_carpet) || 
                              (garment.unit_type === 'm2') || 
                              (garment.name && garment.name.toLowerCase().includes('tapis')) ||
                              (garment.name && garment.name.toLowerCase().includes('m²')) ||
-                             (item.area !== null && item.area !== undefined && item.area !== '');
+                             (item.area !== null && item.area !== undefined && item.area !== ''));
 
             const isKiloItem = item.service_id === 4 || (srv.name && srv.name.toLowerCase().includes('kilo'));
 
@@ -1538,7 +1248,7 @@
     }
 
     @if(auth()->user()->role === 'admin')
-    document.addEventListener('DOMContentLoaded', () => {
+    let attachBulkCheckboxListeners = function() {
         const selectAllCheckbox = document.getElementById('select-all-orders');
         const orderCheckboxes = document.querySelectorAll('.order-checkbox');
         const bulkActionPanel = document.getElementById('bulk-action-panel');
@@ -1556,25 +1266,28 @@
         }
 
         if (selectAllCheckbox) {
-            selectAllCheckbox.addEventListener('change', () => {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.onchange = () => {
                 const isChecked = selectAllCheckbox.checked;
-                orderCheckboxes.forEach(cb => {
+                document.querySelectorAll('.order-checkbox').forEach(cb => {
                     cb.checked = isChecked;
                 });
                 updateBulkPanel();
-            });
+            };
         }
 
         orderCheckboxes.forEach(cb => {
-            cb.addEventListener('change', () => {
-                const allChecked = Array.from(orderCheckboxes).every(c => c.checked);
+            cb.onchange = () => {
+                const allCheckboxes = document.querySelectorAll('.order-checkbox');
+                const allChecked = Array.from(allCheckboxes).length > 0 && Array.from(allCheckboxes).every(c => c.checked);
                 if (selectAllCheckbox) {
                     selectAllCheckbox.checked = allChecked;
                 }
                 updateBulkPanel();
-            });
+            };
         });
-    });
+        updateBulkPanel();
+    };
 
     function deleteOrder(orderId, ticketNumber, fromModal = false) {
         if (confirm(`Êtes-vous sûr de vouloir supprimer définitivement la commande #${ticketNumber} ? Cette action est irréversible.`)) {
@@ -1633,6 +1346,8 @@
             });
         }
     }
+    @else
+    let attachBulkCheckboxListeners = function() {};
     @endif
 
     /*
@@ -1823,5 +1538,567 @@
             }
         }
     }
+
+    // ========================================================
+    // RECHERCHE EN DIRECT INSTANTANÉE (LIVE SEARCH & SUGGESTIONS)
+    // ========================================================
+    const isCurrentUserAdmin = {{ (auth()->check() && auth()->user()->role === 'admin') ? 'true' : 'false' }};
+    const initialSearchQuery = @json($search);
+    const initialServiceFilter = @json((string)$serviceId);
+    let originalTableBodyHtml = '';
+    let originalPaginationHtml = '';
+    let originalHadOrders = false;
+    let liveSearchDebounceTimer = null;
+    let liveSearchAbortController = null;
+    let currentSelectedSuggestionIndex = -1;
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getOrderServiceBadgesHtml(order) {
+        const items = order.order_items || order.orderItems || [];
+        const seen = new Set();
+        const badges = [];
+        items.forEach(it => {
+            const srvName = it.service && it.service.name ? it.service.name : null;
+            if (srvName && !seen.has(srvName)) {
+                seen.add(srvName);
+                badges.push(`<span class="order-service-badge inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${escapeHtml(srvName)}</span>`);
+            }
+        });
+        return badges.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1 font-sans">${badges.join('')}</div>` : '';
+    }
+
+    function updateStatusTabServiceLinks(serviceId) {
+        document.querySelectorAll('.order-status-tab-link').forEach(link => {
+            try {
+                const url = new URL(link.href, window.location.origin);
+                if (serviceId) {
+                    url.searchParams.set('service_id', serviceId);
+                } else {
+                    url.searchParams.delete('service_id');
+                }
+                link.href = url.toString();
+            } catch (e) {}
+        });
+    }
+
+    function formatDateOnly(dtStr) {
+        if (!dtStr) return '';
+        try {
+            const d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}/${month}/${year}`;
+        } catch (e) {
+            return dtStr;
+        }
+    }
+
+    function initLiveOrderSearch() {
+        const searchInput = document.getElementById('order-live-search');
+        const serviceSelect = document.getElementById('order-service-filter');
+        const clearBtn = document.getElementById('order-search-clear-btn');
+        const spinner = document.getElementById('order-search-spinner');
+        const suggestionsBox = document.getElementById('order-search-suggestions');
+        const searchContainer = document.getElementById('order-search-container');
+        const searchForm = searchInput ? searchInput.closest('form') : null;
+
+        if (!searchInput) return;
+
+        // Empêcher le rechargement brutal de la page sur "Entrée" : la recherche est déjà affichée en direct !
+        if (searchForm) {
+            searchForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                closeOrderSuggestions();
+                const q = searchInput.value.trim();
+                const sid = serviceSelect ? serviceSelect.value : '';
+                performLiveOrderSearch(q, sid, false);
+            });
+        }
+
+        // Filtrage instantané au changement de service (Teinture, Pressing, etc.)
+        if (serviceSelect) {
+            serviceSelect.addEventListener('change', function () {
+                const serviceId = this.value;
+                const query = searchInput.value.trim();
+                updateStatusTabServiceLinks(serviceId);
+
+                if (liveSearchDebounceTimer) {
+                    clearTimeout(liveSearchDebounceTimer);
+                }
+
+                if (query === '' && serviceId === '' && initialSearchQuery === '' && initialServiceFilter === '') {
+                    if (spinner) spinner.classList.add('hidden');
+                    if (liveSearchAbortController) liveSearchAbortController.abort();
+                    closeOrderSuggestions();
+                    restoreOriginalTable();
+                    return;
+                }
+
+                if (spinner) spinner.classList.remove('hidden');
+                performLiveOrderSearch(query, serviceId, false);
+            });
+        }
+
+        // Écoute de la saisie au clavier (événement input instantané)
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim();
+            const serviceId = serviceSelect ? serviceSelect.value : '';
+
+            if (clearBtn) {
+                if (this.value.length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            }
+
+            if (liveSearchDebounceTimer) {
+                clearTimeout(liveSearchDebounceTimer);
+            }
+
+            if (query === '' && serviceId === '') {
+                if (spinner) spinner.classList.add('hidden');
+                if (liveSearchAbortController) {
+                    liveSearchAbortController.abort();
+                }
+                closeOrderSuggestions();
+                if (initialSearchQuery === '' && initialServiceFilter === '') {
+                    restoreOriginalTable();
+                } else {
+                    performLiveOrderSearch('', '', false);
+                }
+                return;
+            }
+
+            if (spinner) spinner.classList.remove('hidden');
+
+            // Debounce ultra-réactif de 180ms
+            liveSearchDebounceTimer = setTimeout(() => {
+                performLiveOrderSearch(query, serviceId, query !== '');
+            }, 180);
+        });
+
+        // Navigation clavier dans les suggestions & raccourcis
+        searchInput.addEventListener('keydown', function (e) {
+            const suggestionItems = document.querySelectorAll('#order-suggestions-list .order-suggestion-item');
+            
+            if (e.key === 'Escape') {
+                closeOrderSuggestions();
+            } else if (e.key === 'ArrowDown') {
+                if (suggestionItems.length > 0) {
+                    e.preventDefault();
+                    currentSelectedSuggestionIndex = (currentSelectedSuggestionIndex + 1) % suggestionItems.length;
+                    highlightSelectedSuggestion(suggestionItems);
+                }
+            } else if (e.key === 'ArrowUp') {
+                if (suggestionItems.length > 0) {
+                    e.preventDefault();
+                    currentSelectedSuggestionIndex = (currentSelectedSuggestionIndex - 1 + suggestionItems.length) % suggestionItems.length;
+                    highlightSelectedSuggestion(suggestionItems);
+                }
+            } else if (e.key === 'Enter') {
+                if (currentSelectedSuggestionIndex >= 0 && suggestionItems[currentSelectedSuggestionIndex]) {
+                    e.preventDefault();
+                    suggestionItems[currentSelectedSuggestionIndex].click();
+                } else {
+                    closeOrderSuggestions();
+                }
+            }
+        });
+
+        // Ré-ouvrir la liste de suggestions au focus si du texte est déjà présent
+        searchInput.addEventListener('focus', function () {
+            const query = this.value.trim();
+            const list = document.getElementById('order-suggestions-list');
+            if (query !== '' && list && list.children.length > 0) {
+                if (suggestionsBox) suggestionsBox.classList.remove('hidden');
+            }
+        });
+
+        // Fermeture automatique au clic en dehors du conteneur de recherche
+        document.addEventListener('click', function (e) {
+            if (searchContainer && !searchContainer.contains(e.target)) {
+                closeOrderSuggestions();
+            }
+        });
+    }
+
+    function highlightSelectedSuggestion(items) {
+        items.forEach((item, idx) => {
+            if (idx === currentSelectedSuggestionIndex) {
+                item.classList.add('bg-indigo-600/25', 'ring-1', 'ring-indigo-500');
+                item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            } else {
+                item.classList.remove('bg-indigo-600/25', 'ring-1', 'ring-indigo-500');
+            }
+        });
+    }
+
+    function performLiveOrderSearch(query, serviceId = null, showSuggestions = true) {
+        if (liveSearchAbortController) {
+            liveSearchAbortController.abort();
+        }
+        liveSearchAbortController = new AbortController();
+
+        const spinner = document.getElementById('order-search-spinner');
+        const currentStatus = "{{ $status }}";
+        const resolvedServiceId = serviceId !== null
+            ? serviceId
+            : (document.getElementById('order-service-filter')?.value || '');
+        const startDate = document.getElementById('start-date-picker')?.value || "{{ $startDate }}";
+        const endDate = document.getElementById('end-date-picker')?.value || "{{ $endDate }}";
+
+        const params = new URLSearchParams({
+            live: '1',
+            search: query,
+            service_id: resolvedServiceId,
+            status: currentStatus,
+            start_date: startDate,
+            end_date: endDate
+        });
+
+        fetch(`/orders?${params.toString()}`, {
+            signal: liveSearchAbortController.signal,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data || !data.orders) return;
+
+            // Mettre en cache instantané tous les modèles reçus
+            data.orders.forEach(o => {
+                ordersMap[o.id] = o;
+            });
+
+            currentSelectedSuggestionIndex = -1;
+
+            // 1. Rendu dynamique du volet déroulant de suggestions (si recherche texte active)
+            if (showSuggestions && query !== '') {
+                renderOrderSuggestions(data.orders, query);
+            } else {
+                closeOrderSuggestions();
+            }
+
+            // 2. Rendu en temps réel du tableau principal des commandes
+            renderLiveOrdersTable(data.orders, query, resolvedServiceId);
+        })
+        .catch(err => {
+            if (err.name !== 'AbortError') {
+                console.error('Erreur lors de la recherche en temps réel:', err);
+            }
+        })
+        .finally(() => {
+            if (spinner) spinner.classList.add('hidden');
+        });
+    }
+
+    function renderOrderSuggestions(orders, query) {
+        const dropdown = document.getElementById('order-search-suggestions');
+        const list = document.getElementById('order-suggestions-list');
+        const countBadge = document.getElementById('order-suggestions-count-badge');
+
+        if (!dropdown || !list) return;
+
+        if (!orders || orders.length === 0) {
+            if (countBadge) countBadge.textContent = '0 résultat';
+            list.innerHTML = `
+                <div class="px-4 py-6 text-center text-slate-400 text-xs select-none">
+                    <span class="text-2xl block mb-1.5 opacity-40">🔍</span>
+                    Aucun résultat trouvé pour « <span class="text-slate-200 font-bold">${escapeHtml(query)}</span> »
+                </div>
+            `;
+            dropdown.classList.remove('hidden');
+            return;
+        }
+
+        if (countBadge) {
+            countBadge.textContent = `${orders.length} résultat${orders.length > 1 ? 's' : ''}`;
+        }
+
+        let html = '';
+        orders.forEach(order => {
+            const clientName = order.client ? escapeHtml(order.client.name) : 'Client';
+            const clientCode = order.client ? escapeHtml(order.client.code || '') : '';
+            const clientPhone = order.client ? escapeHtml(order.client.phone || '') : '';
+            const serviceBadges = getOrderServiceBadgesHtml(order);
+
+            let statusBadgeClass = `status-badge-${order.status}`;
+            let statusLabel = 'Livré';
+            if (order.status === 'pending') statusLabel = 'En cours';
+            else if (order.status === 'ready') statusLabel = 'Prêt';
+            else if (order.status === 'partially_delivered') statusLabel = 'Livr. Partielle';
+
+            const total = parseFloat(order.total_amount) || 0;
+            const balance = parseFloat(order.balance_amount) || 0;
+            const dateStr = order.order_date ? formatDateTime(order.order_date) : '';
+
+            html += `
+                <div onclick="selectOrderSuggestion(${order.id})" 
+                     class="order-suggestion-item px-3.5 py-2.5 hover:bg-slate-800/80 cursor-pointer transition-colors flex items-center justify-between gap-3 group">
+                    <div class="flex flex-col min-w-0 flex-1">
+                        <div class="flex items-center space-x-2 flex-wrap">
+                            <span class="font-mono font-bold text-xs text-white group-hover:text-indigo-300 transition-colors">#${escapeHtml(order.ticket_number)}</span>
+                            ${(order.is_wholesale || String(order.ticket_number || '').toUpperCase().startsWith('GR-')) ? '<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">Gros</span>' : ''}
+                            ${order.is_express ? '<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30 uppercase tracking-wider animate-pulse">Express</span>' : ''}
+                            <span class="text-xs font-bold text-slate-200 group-hover:text-indigo-200 truncate">${clientName}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 font-mono mt-0.5 flex items-center space-x-2 truncate">
+                            ${clientCode ? `<span>Code: ${clientCode}</span>` : ''}
+                            ${clientPhone ? `<span>• Tél: ${clientPhone}</span>` : ''}
+                            ${dateStr ? `<span>• ${dateStr}</span>` : ''}
+                        </div>
+                        ${serviceBadges}
+                    </div>
+                    <div class="text-right shrink-0 flex flex-col items-end">
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusBadgeClass}">
+                            ${statusLabel}
+                        </span>
+                        <div class="text-xs font-mono mt-1 font-bold">
+                            <span class="text-slate-100">${total.toFixed(0)} DA</span>
+                            ${balance > 0 ? `<span class="text-[10px] text-amber-400 ml-1 font-semibold">(Reste: ${balance.toFixed(0)} DA)</span>` : '<span class="text-[10px] text-emerald-400 ml-1">✓ Payé</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html;
+        dropdown.classList.remove('hidden');
+    }
+
+    function selectOrderSuggestion(orderId) {
+        closeOrderSuggestions();
+        openOrderDetailModal(orderId);
+    }
+
+    function closeOrderSuggestions() {
+        const dropdown = document.getElementById('order-search-suggestions');
+        if (dropdown) dropdown.classList.add('hidden');
+        currentSelectedSuggestionIndex = -1;
+    }
+
+    function renderLiveOrdersTable(orders, query, serviceId = '') {
+        const emptyState = document.getElementById('orders-empty-state');
+        const tableWrapper = document.getElementById('orders-table-wrapper');
+        const tableBody = document.getElementById('orders-table-body');
+        const paginationContainer = document.getElementById('orders-pagination-container');
+
+        if (!tableBody) return;
+
+        if (!orders || orders.length === 0) {
+            if (emptyState) emptyState.classList.remove('hidden');
+            if (tableWrapper) tableWrapper.classList.add('hidden');
+            return;
+        }
+
+        if (emptyState) emptyState.classList.add('hidden');
+        if (tableWrapper) tableWrapper.classList.remove('hidden');
+
+        let rowsHtml = '';
+        orders.forEach(order => {
+            const clientName = order.client ? escapeHtml(order.client.name) : 'Client';
+            const clientCode = order.client ? escapeHtml(order.client.code || '') : '';
+            const clientPhone = order.client ? escapeHtml(order.client.phone || '') : '';
+            const serviceBadges = getOrderServiceBadgesHtml(order);
+
+            const orderDateStr = order.order_date ? formatDateTime(order.order_date) : '';
+            const deliveryDateStr = order.target_delivery_date ? formatDateOnly(order.target_delivery_date) : '';
+
+            const total = parseFloat(order.total_amount) || 0;
+            const paid = parseFloat(order.paid_amount) || 0;
+            const balance = parseFloat(order.balance_amount) || 0;
+
+            let statusLabel = 'Livré';
+            if (order.status === 'pending') statusLabel = 'En cours';
+            else if (order.status === 'ready') statusLabel = 'Prêt';
+            else if (order.status === 'partially_delivered') statusLabel = 'Livr. Partielle';
+
+            const hasCredit = (order.status === 'delivered' || order.status === 'partially_delivered') && balance > 0;
+            const canEdit = isCurrentUserAdmin && order.status === 'pending';
+
+            rowsHtml += `
+                <tr onclick="handleOrderRowClick(event, ${order.id})" class="hover:bg-slate-800/40 transition-colors cursor-pointer group">
+                    ${isCurrentUserAdmin ? `
+                        <td class="py-3.5 px-4 w-10">
+                            <input type="checkbox" class="order-checkbox rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer" value="${order.id}">
+                        </td>
+                    ` : ''}
+                    <td class="py-3.5 px-4 font-mono font-bold text-slate-200 group-hover:text-indigo-400 transition-colors">
+                        #${escapeHtml(order.ticket_number)}
+                        ${(order.is_wholesale || String(order.ticket_number || '').toUpperCase().startsWith('GR-')) ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase tracking-wider ml-1">Gros</span>' : ''}
+                        ${order.is_express ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse uppercase tracking-wider ml-1">Express</span>' : ''}
+                        ${serviceBadges}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-white group-hover:text-indigo-200 transition-colors">${clientName}</div>
+                        <div class="text-[10px] text-slate-400 font-mono">Code: ${clientCode} ${clientPhone ? ' | Tél: ' + clientPhone : ''}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300">${orderDateStr}</td>
+                    <td class="py-3.5 px-4 font-bold text-indigo-300">${deliveryDateStr}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-100 font-mono"><span id="order-total-${order.id}">${total.toFixed(0)}</span> DA</td>
+                    <td class="py-3.5 px-4">
+                        <div class="text-slate-300 font-mono">Payé: <span id="order-paid-${order.id}">${paid.toFixed(0)}</span> DA</div>
+                        <div class="font-bold font-mono">
+                            Solde: <span id="order-balance-${order.id}" class="${balance > 0 ? 'text-amber-500' : 'text-emerald-500'}">${balance.toFixed(0)}</span> DA
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span id="order-status-badge-${order.id}" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider status-badge-${order.status}">
+                            ${statusLabel}
+                        </span>
+                        ${hasCredit ? `
+                            <div class="mt-1">
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                                    Crédit (${balance.toFixed(0)} DA)
+                                </span>
+                            </div>
+                        ` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 text-right flex items-center justify-end space-x-2">
+                        ${canEdit ? `
+                            <a href="/checkout?order_id=${order.id}" 
+                               class="bg-slate-800 hover:bg-slate-700 text-amber-500 hover:text-amber-400 p-1.5 rounded-lg border border-slate-700 transition-all cursor-pointer" title="Modifier la commande">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </a>
+                        ` : ''}
+                        ${isCurrentUserAdmin ? `
+                            <button onclick="deleteOrder(${order.id}, '${escapeHtml(order.ticket_number)}')" 
+                                    class="bg-slate-800 hover:bg-slate-700 text-rose-500 hover:text-rose-400 p-1.5 rounded-lg border border-slate-700 transition-all cursor-pointer" title="Supprimer la commande">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        ` : ''}
+                        <button type="button" 
+                                onclick="event.stopPropagation(); openTicketPreview(${order.id}, '${escapeHtml(order.ticket_number)}')" 
+                                class="bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-sky-300 p-1.5 rounded-lg border border-slate-700 transition-all cursor-pointer shadow-sm" title="Aperçu du Ticket (Reçu / Cintre)">
+                            <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                        <button onclick="printOrder(${order.id}, 'ticket')" 
+                                 class="bg-slate-800 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg border border-slate-700 transition-all cursor-pointer" title="Imprimer Reçu Client">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                        </button>
+                        <button onclick="printOrder(${order.id}, 'tags')" 
+                                 class="bg-slate-800 hover:bg-slate-700 text-amber-500 hover:text-amber-400 p-1.5 rounded-lg border border-slate-700 transition-all cursor-pointer" title="Imprimer Étiquettes Cintres">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20h12a2 2 0 002-2V9a2 2 0 00-2-2H6a2 2 0 00-2 2v9a2 2 0 002 2z" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableBody.innerHTML = rowsHtml;
+
+        if (paginationContainer) {
+            const serviceSelect = document.getElementById('order-service-filter');
+            const selectedServiceLabel = (serviceId && serviceSelect && serviceSelect.selectedIndex >= 0)
+                ? serviceSelect.options[serviceSelect.selectedIndex].text.trim()
+                : '';
+            const filterActive = query !== '' || serviceId !== '';
+
+            paginationContainer.innerHTML = filterActive ? `
+                <div class="flex items-center justify-between text-xs text-slate-400 py-2.5 border-t border-slate-800/80 mt-4">
+                    <span>
+                        Recherche en direct${selectedServiceLabel ? ` (Service : <strong>${escapeHtml(selectedServiceLabel)}</strong>)` : ''} : <strong>${orders.length}</strong> commande(s) trouvée(s)
+                    </span>
+                    <button type="button" onclick="clearLiveOrderSearch()" class="text-indigo-400 hover:text-indigo-300 underline font-semibold cursor-pointer">
+                        Effacer et rétablir la liste complète
+                    </button>
+                </div>
+            ` : '';
+        }
+
+        if (isCurrentUserAdmin && typeof attachBulkCheckboxListeners === 'function') {
+            attachBulkCheckboxListeners();
+        }
+    }
+
+    function clearLiveOrderSearch() {
+        const input = document.getElementById('order-live-search');
+        const serviceSelect = document.getElementById('order-service-filter');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+        if (serviceSelect) {
+            serviceSelect.value = '';
+            updateStatusTabServiceLinks('');
+        }
+        const clearBtn = document.getElementById('order-search-clear-btn');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        const spinner = document.getElementById('order-search-spinner');
+        if (spinner) spinner.classList.add('hidden');
+
+        if (liveSearchAbortController) {
+            liveSearchAbortController.abort();
+        }
+
+        closeOrderSuggestions();
+        if (initialSearchQuery === '' && initialServiceFilter === '') {
+            restoreOriginalTable();
+        } else {
+            window.location.href = "{{ route('orders.index', ['status' => $status, 'start_date' => $startDate, 'end_date' => $endDate]) }}";
+        }
+    }
+
+    function restoreOriginalTable() {
+        const emptyState = document.getElementById('orders-empty-state');
+        const tableWrapper = document.getElementById('orders-table-wrapper');
+        const tableBody = document.getElementById('orders-table-body');
+        const paginationContainer = document.getElementById('orders-pagination-container');
+
+        if (originalHadOrders) {
+            if (emptyState) emptyState.classList.add('hidden');
+            if (tableWrapper) tableWrapper.classList.remove('hidden');
+            if (tableBody) tableBody.innerHTML = originalTableBodyHtml;
+            if (paginationContainer) paginationContainer.innerHTML = originalPaginationHtml;
+            if (isCurrentUserAdmin && typeof attachBulkCheckboxListeners === 'function') {
+                attachBulkCheckboxListeners();
+            }
+        } else {
+            if (emptyState) emptyState.classList.remove('hidden');
+            if (tableWrapper) tableWrapper.classList.add('hidden');
+        }
+    }
+
+    // Initialisation au chargement du document
+    document.addEventListener('DOMContentLoaded', () => {
+        const tableBody = document.getElementById('orders-table-body');
+        const paginationContainer = document.getElementById('orders-pagination-container');
+        const emptyState = document.getElementById('orders-empty-state');
+
+        if (tableBody) originalTableBodyHtml = tableBody.innerHTML;
+        if (paginationContainer) originalPaginationHtml = paginationContainer.innerHTML;
+        originalHadOrders = !emptyState || emptyState.classList.contains('hidden');
+
+        if (isCurrentUserAdmin && typeof attachBulkCheckboxListeners === 'function') {
+            attachBulkCheckboxListeners();
+        }
+
+        initLiveOrderSearch();
+    });
 </script>
 @endsection

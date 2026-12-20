@@ -1,4 +1,12 @@
 <?php
+/**
+ * ============================================================================
+ * PARADOU POS - Système de Caisse & Gestion Pressing
+ * ----------------------------------------------------------------------------
+ * Conçu, développé et maintenu par : Hadi Brikci
+ * Copyright (c) 2026 Hadi Brikci. Tous droits réservés.
+ * ============================================================================
+ */
 
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +23,7 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\RubricsController;
 use App\Http\Controllers\Admin\PriceController;
 use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\StaffLeaveController;
 use App\Http\Controllers\Admin\BackupController;
 
 // Public Auth Routes
@@ -25,6 +34,10 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 // Public Digital Receipt (Scanned via QR Code on client ticket)
 Route::get('/r/{identifier}', [TicketPrintController::class, 'publicReceipt'])->name('orders.public-receipt');
 Route::get('/r/{identifier}/pdf', [TicketPrintController::class, 'downloadPublicPdf'])->name('orders.public-receipt-pdf');
+
+// Standalone Tag Printer Interface (Direct Print Tool without login/db dependencies)
+Route::view('/tag-printer', 'print.standalone_tag_printer')->name('print.standalone-tag-printer');
+Route::view('/cintre', 'print.standalone_tag_printer')->name('print.cintre');
 
 // Protected Workspace Routes
 Route::middleware('auth')->group(function () {
@@ -46,10 +59,15 @@ Route::middleware('auth')->group(function () {
         // Expenses (Charges de la journée)
         Route::post('/admin/expenses', [ExpenseController::class, 'store'])->name('admin.expenses.store');
         Route::delete('/admin/expenses/{id}', [ExpenseController::class, 'destroy'])->name('admin.expenses.destroy');
+
+        // Staff Leaves & Absences (Congés & Absences)
+        Route::post('/admin/leaves', [StaffLeaveController::class, 'store'])->name('admin.leaves.store');
+        Route::delete('/admin/leaves/{id}', [StaffLeaveController::class, 'destroy'])->name('admin.leaves.destroy');
         
         // Price Management (wholesale & retail)
         Route::get('/admin/prices', [PriceController::class, 'index'])->name('admin.prices.index');
         Route::post('/admin/prices/update', [PriceController::class, 'update'])->name('admin.prices.update');
+        Route::post('/admin/prices/bulk-update', [PriceController::class, 'bulkUpdate'])->name('admin.prices.bulk-update');
         Route::post('/admin/prices/service-price', [PriceController::class, 'updateServicePrice'])->name('admin.prices.service-price');
 
         // Catalog & pricing management
@@ -85,6 +103,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/backups/directory', [BackupController::class, 'updateDirectory'])->name('admin.backups.directory');
         Route::post('/admin/backups/run', [BackupController::class, 'runBackup'])->name('admin.backups.run');
         Route::get('/admin/backups/download/{filename}', [BackupController::class, 'download'])->name('admin.backups.download');
+
+        // Ticket Print Settings & Conditions
+        Route::get('/admin/ticket-settings', [\App\Http\Controllers\Admin\TicketSettingsController::class, 'getSettings'])->name('admin.ticket-settings.get');
+        Route::post('/admin/ticket-settings', [\App\Http\Controllers\Admin\TicketSettingsController::class, 'updateSettings'])->name('admin.ticket-settings.update');
+
+        // Audit Report PDF Stream / Download
+        Route::get('/admin/audit-report-pdf', function () {
+            $pdfPath = public_path('Rapport_Audit_Caisse_Paradou_POS.pdf');
+            if (!file_exists($pdfPath)) {
+                require_once base_path('scripts/generate_audit_pdf.php');
+            }
+            return response()->file($pdfPath, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="Rapport_Audit_Caisse_Paradou_POS.pdf"'
+            ]);
+        })->name('admin.audit-report.pdf');
     });
 
     Route::prefix('api')->group(function () {

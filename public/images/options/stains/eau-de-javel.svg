@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#1e293b"/>
+  <!-- Bleach splash with orange/white rings on dark fabric -->
+  <ellipse cx="80" cy="80" rx="42" ry="34" fill="#ea580c" fill-opacity="0.8"/>
+  <ellipse cx="80" cy="80" rx="26" ry="20" fill="#fef08a"/>
+  <ellipse cx="80" cy="80" rx="14" ry="10" fill="#ffffff"/>
+  <circle cx="118" cy="62" r="6" fill="#fef08a"/>
+  <circle cx="48" cy="102" r="5" fill="#fef08a"/>
+</svg>

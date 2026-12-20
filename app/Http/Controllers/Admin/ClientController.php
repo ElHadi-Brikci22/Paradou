@@ -1,4 +1,12 @@
 <?php
+/**
+ * ============================================================================
+ * PARADOU POS - Répertoire & Fichier Clients
+ * ----------------------------------------------------------------------------
+ * Conçu et développé par : Hadi Brikci
+ * Copyright (c) 2026 Hadi Brikci. Tous droits réservés.
+ * ============================================================================
+ */
 
 namespace App\Http\Controllers\Admin;
 
@@ -39,22 +47,23 @@ class ClientController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string|max:255',
             'discount_percent' => 'nullable|integer|min:0|max:100',
             'credit' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string'
+        ], [
+            'name.required' => 'Le nom du client est obligatoire.',
+            'phone.required' => 'Le numéro de téléphone est obligatoire pour enregistrer un client.'
         ]);
 
-        if (!empty($validated['phone'])) {
-            $phone = trim($validated['phone']);
-            $existing = Client::where('phone', $phone)->first();
-            if ($existing) {
-                return back()->withInput()->withErrors([
-                    'phone' => "Ce numéro existe déjà et appartient au client {$existing->name}"
-                ]);
-            }
+        $phone = trim($validated['phone']);
+        $existing = Client::where('phone', $phone)->first();
+        if ($existing) {
+            return back()->withInput()->withErrors([
+                'phone' => "Ce numéro existe déjà et appartient au client {$existing->name}"
+            ]);
         }
 
         // Generate next code (excluding GUEST)
@@ -64,7 +73,7 @@ class ClientController extends Controller
         Client::create([
             'code' => $nextCode,
             'name' => $validated['name'],
-            'phone' => $validated['phone'] ?? null,
+            'phone' => $phone,
             'email' => $validated['email'] ?? null,
             'address' => $validated['address'] ?? null,
             'discount_percent' => intval($validated['discount_percent'] ?? 0),
@@ -89,27 +98,28 @@ class ClientController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => 'required|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string|max:255',
             'discount_percent' => 'nullable|integer|min:0|max:100',
             'credit' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string'
+        ], [
+            'name.required' => 'Le nom du client est obligatoire.',
+            'phone.required' => 'Le numéro de téléphone est obligatoire.'
         ]);
 
-        if (!empty($validated['phone'])) {
-            $phone = trim($validated['phone']);
-            $existing = Client::where('phone', $phone)->where('id', '!=', $client->id)->first();
-            if ($existing) {
-                return back()->withInput()->withErrors([
-                    'phone' => "Ce numéro existe déjà et appartient au client {$existing->name}"
-                ]);
-            }
+        $phone = trim($validated['phone']);
+        $existing = Client::where('phone', $phone)->where('id', '!=', $client->id)->first();
+        if ($existing) {
+            return back()->withInput()->withErrors([
+                'phone' => "Ce numéro existe déjà et appartient au client {$existing->name}"
+            ]);
         }
 
         $client->update([
             'name' => $validated['name'],
-            'phone' => $validated['phone'] ?? null,
+            'phone' => $phone,
             'email' => $validated['email'] ?? null,
             'address' => $validated['address'] ?? null,
             'discount_percent' => intval($validated['discount_percent'] ?? 0),

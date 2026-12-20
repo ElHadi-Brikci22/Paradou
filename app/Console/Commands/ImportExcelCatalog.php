@@ -45,7 +45,11 @@ class ImportExcelCatalog extends Command
 
         if (File::exists($scriptPath)) {
             $this->info("Extraction des données depuis le fichier Excel...");
-            $cmd = 'python ' . escapeshellarg($scriptPath);
+            $pythonBin = 'C:\\laragon\\bin\\python\\python-3.13\\python.exe';
+            if (!File::exists($pythonBin)) {
+                $pythonBin = 'python';
+            }
+            $cmd = escapeshellarg($pythonBin) . ' ' . escapeshellarg($scriptPath);
             exec($cmd, $output, $returnVar);
             if ($returnVar !== 0) {
                 $this->warn("Avertissement : L'exécution du script Python d'extraction a retourné un code " . $returnVar);
@@ -161,9 +165,20 @@ class ImportExcelCatalog extends Command
                 $targetName = $artData['target_name'];
                 $subcatName = $artData['subcategory_name'];
                 $articleName = $artData['article_name'];
-                $stdWeight = $artData['standard_weight'];
                 $isCarpet = (bool)($artData['is_carpet'] ?? false);
                 $unitType = $artData['unit_type'] ?? 'piece';
+
+                $nameLower = mb_strtolower($articleName);
+                if (str_contains($nameLower, 'lit') 
+                    || str_contains($nameLower, 'bain') 
+                    || str_contains($nameLower, 'prier') 
+                    || str_contains($nameLower, 'priere') 
+                    || str_contains($nameLower, 'prière')
+                    || str_contains($nameLower, 'decent') 
+                    || str_contains($nameLower, 'descend')) {
+                    $isCarpet = false;
+                    $unitType = 'piece';
+                }
 
                 $target = $targetMap[$targetName] ?? null;
                 $subcat = !empty($subcatName) ? ($subcatMap[$targetName . '|' . $subcatName] ?? null) : null;

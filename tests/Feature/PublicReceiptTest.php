@@ -167,13 +167,13 @@ class PublicReceiptTest extends TestCase
         $printResponse->assertStatus(200);
         $printResponse->assertSee('Retour');
         $printResponse->assertSee('Télécharger PDF');
-        $printResponse->assertSee('Scannez pour télécharger le reçu PDF');
+        $printResponse->assertSee('qrcode-container', false);
 
         $printAllResponse = $this->get(route('orders.print-all', $order->id));
         $printAllResponse->assertStatus(200);
         $printAllResponse->assertSee('Retour');
         $printAllResponse->assertSee('Télécharger PDF');
-        $printAllResponse->assertSee('Scannez pour télécharger le reçu PDF');
+        $printAllResponse->assertSee('qrcode-container', false);
     }
 
     public function test_get_public_receipt_url_replaces_localhost()

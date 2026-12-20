@@ -187,8 +187,8 @@
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Téléphone</label>
-                    <input type="text" id="client-phone" name="phone" placeholder="Ex: 0550123456" 
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Téléphone *</label>
+                    <input type="text" id="client-phone" name="phone" required placeholder="Ex: 0550123456" 
                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>

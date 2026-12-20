@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="16" fill="#f8fafc"/>
+  <rect x="16" y="16" width="128" height="128" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Brown mud splatter -->
+  <path d="M65 45 C90 35, 110 55, 105 75 C125 90, 110 120, 85 115 C60 125, 45 105, 55 90 C35 75, 45 50, 65 45 Z" fill="#78350f"/>
+  <circle cx="120" cy="60" r="5" fill="#78350f"/>
+  <circle cx="118" cy="108" r="4" fill="#78350f"/>
+  <circle cx="45" cy="55" r="4.5" fill="#78350f"/>
+  <circle cx="42" cy="112" r="3.5" fill="#78350f"/>
+</svg>

@@ -16,9 +16,14 @@ use App\Models\GarmentTarget;
 use App\Models\GarmentSubcategory;
 use App\Models\Service;
 use App\Models\ServicePrice;
+use App\Services\CatalogCacheService;
+use App\Services\RubricsService;
 
 class PosApiController extends Controller
 {
+    public function __construct(private RubricsService $rubricsService)
+    {
+    }
     /**
      * Health check endpoint for POS network watchdog.
      */
@@ -38,41 +43,11 @@ class PosApiController extends Controller
      */
     public function bootstrap()
     {
-        // 1. Targets (Categories) and Subcategories
-        $targets = GarmentTarget::orderBy('sort_order', 'asc')
-            ->orderBy('id', 'asc')
-            ->get(['id', 'name', 'sort_order']);
-
-        $subcategories = GarmentSubcategory::orderBy('garment_target_id')
-            ->orderBy('sort_order', 'asc')
-            ->orderBy('name', 'asc')
-            ->get(['id', 'garment_target_id', 'name', 'sort_order']);
-
-        // 2. Services
-        $services = Service::orderBy('sort_order', 'asc')
-            ->orderBy('id', 'asc')
-            ->get(['id', 'name', 'code', 'price', 'sort_order']);
-
-        // 3. Items with simplified service prices map
-        $rawItems = GarmentItem::with('servicePrices')->get();
-        $items = $rawItems->map(function ($item) {
-            $pricesMap = [];
-            foreach ($item->servicePrices as $sp) {
-                $pricesMap[$sp->service_id] = floatval($sp->price);
-            }
-            return [
-                'id' => $item->id,
-                'name' => $item->name,
-                'garment_target_id' => $item->garment_target_id,
-                'garment_subcategory_id' => $item->garment_subcategory_id,
-                'pieces_count' => intval($item->pieces_count ?? 1),
-                'standard_weight' => $item->standard_weight ? floatval($item->standard_weight) : null,
-                'is_carpet' => (bool)$item->is_carpet,
-                'unit_type' => $item->unit_type ?? 'piece',
-                'image_path' => $item->image_path ? asset($item->image_path) : null,
-                'prices' => $pricesMap
-            ];
-        });
+        $catalog = CatalogCacheService::getPosBootstrapCatalog();
+        $targets = $catalog['targets'];
+        $subcategories = $catalog['subcategories'];
+        $services = $catalog['services'];
+        $items = $catalog['items'];
 
         // 4. Clients
         $clients = Client::orderBy('name', 'asc')->get([
@@ -80,33 +55,15 @@ class PosApiController extends Controller
         ]);
 
         // 5. Options dictionary
-        $colors = $this->loadDictionary('Couleur.db', [
-            'argent', 'azur', 'beige', 'blanc', 'blanc cassé', 'bleu', 'bleu ciel', 
-            'bleu marine', 'bleu turquoise', 'blond', 'blond vénitien', 'bordeaux', 'brun', 'châtain', 'écru', 'fauve', 
-            'fushia', 'grenat', 'gris', 'indigo', 'ivoire', 'jaune', 'kaki', 'marron', 'mauve', 'noir', 'or', 
-            'orange', 'rose', 'rouge', 'saumon', 'sépia', 'vert', 'vert eau', 'vert émeraude', 'vert olive', 'vert pistache', 'violet'
-        ]);
+        $rubrics = $this->rubricsService->getAll(true);
+        $colors = $rubrics['colors'];
+        $defects = $rubrics['defects'];
+        $stains = $rubrics['stains'];
+        $patterns = $rubrics['patterns'];
 
-        $defects = $this->loadDictionary('Defauts.db', [
-            'Bouton Brisé', 'Bouton Manquant', 'Bulle', 'Col Déchiré', 'Déchiré', 
-            'Délavé', 'Manchette Déchirée', 'Marque de Repassage', 'Repassage Service', 
-            'Tissu Boulochage', 'Trou'
-        ]);
-
-        $stains = $this->loadDictionary('Taches.db', [
-            'Aliments', 'Alcool', 'Biro', 'Boue', 'Café', 'Couleur Purge', 
-            'Collier Souillée', 'Eau de Javel', 'EncreGraisse', 'Maquillage', 
-            'Moisissure', 'Parfum', 'Peinture', 'Pétrole', 'Rouille', 'Col souillé', 
-            'Sang', 'Transpiration', 'Vin'
-        ]);
-
-        $patterns = [
-            'A carreaux', 'A rayures', 'Bi color', 'Florale', 'Moucheté', 'Pied de poule'
-        ];
-
-        // 6. Next ticket number recommendation
-        $lastOrder = Order::orderBy('id', 'desc')->first();
-        $nextTicketNumber = $lastOrder ? str_pad(intval($lastOrder->ticket_number) + 1, 6, '0', STR_PAD_LEFT) : '000001';
+        // 6. Next ticket number recommendations (retail & wholesale)
+        $nextTicketNumber = Order::generateNextTicketNumber(false);
+        $nextWholesaleTicketNumber = Order::generateNextTicketNumber(true);
 
         return response()->json([
             'success' => true,
@@ -123,6 +80,7 @@ class PosApiController extends Controller
                 'patterns' => $patterns
             ],
             'next_ticket_number' => $nextTicketNumber,
+            'next_wholesale_ticket_number' => $nextWholesaleTicketNumber,
             'store_info' => [
                 'name' => 'MSK DRY PLUS',
                 'brand' => 'PARADOU',
@@ -192,6 +150,7 @@ class PosApiController extends Controller
             'orders.*.balance_amount' => 'required|numeric',
             'orders.*.remarks' => 'nullable|string',
             'orders.*.is_express' => 'nullable|boolean',
+            'orders.*.is_wholesale' => 'nullable|boolean',
             'orders.*.items' => 'required|array|min:1',
             'orders.*.items.*.service_id' => 'required|integer',
             'orders.*.items.*.garment_item_id' => 'required|integer',
@@ -272,6 +231,7 @@ class PosApiController extends Controller
                         'balance_amount' => $orderData['balance_amount'],
                         'remarks' => $orderData['remarks'] ?? null,
                         'is_express' => $orderData['is_express'] ?? false,
+                        'is_wholesale' => $orderData['is_wholesale'] ?? (bool) preg_match('/^GR-/i', $ticketNumber),
                         'synced_at' => now(),
                     ]);
 
@@ -406,40 +366,5 @@ class PosApiController extends Controller
             'clients' => $results,
             'synced_at' => now()->toISOString()
         ]);
-    }
-
-    /**
-     * Helper to load dictionary from flat files or fallback array.
-     */
-    private function loadDictionary(string $filename, array $default): array
-    {
-        $paths = [
-            storage_path('app/db/' . $filename),
-            storage_path('app/Menu/0/2/' . $filename),
-            'c:/Users/hadib/OneDrive/Bureau/MSK-DRY-PLUS-2022/db/' . $filename
-        ];
-
-        foreach ($paths as $path) {
-            if (File::exists($path)) {
-                $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-                if (!empty($lines)) {
-                    $cleaned = [];
-                    foreach ($lines as $line) {
-                        $trimmed = trim($line);
-                        if ($trimmed !== '') {
-                            if (!mb_check_encoding($trimmed, 'UTF-8')) {
-                                $trimmed = mb_convert_encoding($trimmed, 'UTF-8', 'Windows-1252, ISO-8859-1, UTF-8');
-                            }
-                            $cleaned[] = $trimmed;
-                        }
-                    }
-                    if (!empty($cleaned)) {
-                        return array_values(array_unique($cleaned));
-                    }
-                }
-            }
-        }
-
-        return $default;
     }
 }

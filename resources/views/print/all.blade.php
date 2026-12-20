@@ -12,7 +12,10 @@
             box-sizing: border-box;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
-            font-weight: bold !important;
+            font-weight: 900 !important;
+        }
+        body, table, td, th, div, span, p, a, button, h1, h2, h3 {
+            font-weight: 900 !important;
         }
 
         /* Screen Preview Styling */
@@ -207,22 +210,25 @@
                 width: 100% !important;
             }
             .page-block {
-                page-break-after: always;
-                border-bottom: 2px dashed #000;
-                padding: 6mm 4mm !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                border-bottom: none !important;
+                padding: 4mm 2mm !important;
                 box-shadow: none !important;
                 border-radius: 0 !important;
                 background: #fff !important;
                 width: 100% !important;
                 max-width: 80mm !important;
             }
-            .page-block:last-child {
-                page-break-after: avoid;
-                border-bottom: none;
+            .ticket-block {
+                page-break-after: always !important;
+                break-after: page !important;
             }
             .tag-block {
-                border-bottom: none !important;
-                padding: 4mm 2mm !important;
+                page-break-after: always !important;
+                break-after: page !important;
             }
         }
 
@@ -264,9 +270,12 @@
             padding: 1mm 0;
         }
         .item-options {
-            font-size: 9px;
+            font-size: 10px;
             padding-left: 2mm;
-            font-style: italic;
+            font-style: normal !important;
+            font-weight: 900 !important;
+            color: #000000 !important;
+            line-height: 1.2;
         }
         .totals-section {
             font-size: 11px;
@@ -400,12 +409,32 @@
             <p style="font-size: 10px;">Facebook : pressing blanchisserie le paradou</p>
         </div>
 
+        @php
+            $priorCreditInfo = ($order->client && !$order->client->isPassager())
+                ? $order->client->getPriorCreditDetails($order->id)
+                : ['total' => 0, 'latest_date' => null, 'orders' => []];
+            $clientPriorCredit = $priorCreditInfo['total'];
+            $priorCreditDate = $priorCreditInfo['latest_date'];
+            $priorCreditOrders = $priorCreditInfo['orders'];
+            $hasPriorCredit = $clientPriorCredit > 0;
+            $isCurrentOrderCredit = floatval($order->balance_amount) > 0;
+        @endphp
+
         @if($order->is_express)
-            <div style="background-color: #000000; color: #ffffff; text-align: center; padding: 6px 0; font-weight: 900; font-size: 14px; letter-spacing: 2px; margin: 8px 0; text-transform: uppercase; border-radius: 4px;">
+            <div style="background-color: #000000; color: #ffffff; text-align: center; padding: 6px 0; font-weight: 900; font-size: 14px; letter-spacing: 2px; margin: 6px 0; text-transform: uppercase; border-radius: 4px;">
                 *** TICKET EXPRESS ***
             </div>
-        @else
+        @endif
+
+        @if($isCurrentOrderCredit)
+            <div class="text-center font-bold" style="font-size: 12px; margin: 2mm 0 1mm 0;">
+                *** COMMANDE À CRÉDIT (NON SOLDÉE) ***
+            </div>
             <div class="divider"></div>
+        @else
+            @if(!$order->is_express)
+                <div class="divider"></div>
+            @endif
         @endif
 
         <!-- Ticket Meta Info -->
@@ -420,13 +449,43 @@
             </div>
             <div class="info-row">
                 <span>CLIENT:</span>
-                <span class="font-bold">{{ $order->client->name }}</span>
+                <span class="font-bold">
+                    {{ $order->client ? $order->client->name : 'Passage' }}
+                    @if($hasPriorCredit)
+                        <span> (⚠️ CLIENT EN CRÉDIT)</span>
+                    @endif
+                </span>
             </div>
-            @if($order->client->phone)
+            @if($order->client && $order->client->phone)
                 <div class="info-row">
                     <span>TÉLÉPHONE:</span>
                     <span>{{ $order->client->phone }}</span>
                 </div>
+            @endif
+            @if($hasPriorCredit)
+                <div class="info-row" style="margin-top: 1px;">
+                    <span class="font-bold">⚠️ CRÉDIT ANTÉRIEUR DÛ:</span>
+                    <span class="font-bold">{{ number_format($clientPriorCredit, 0, '.', '') }} DA</span>
+                </div>
+                @if($priorCreditDate)
+                    <div class="info-row" style="font-size: 10px;">
+                        <span>DATE DU CRÉDIT:</span>
+                        <span class="font-bold">{{ $priorCreditDate->format('d/m/Y') }}</span>
+                    </div>
+                @endif
+                @if(count($priorCreditOrders) === 1)
+                    <div class="info-row" style="font-size: 9.5px;">
+                        <span>ORIGINE CRÉDIT:</span>
+                        <span>Ticket #{{ $priorCreditOrders[0]['ticket_number'] }} ({{ $priorCreditOrders[0]['credit_date'] ? $priorCreditOrders[0]['credit_date']->format('d/m/Y') : '-' }})</span>
+                    </div>
+                @elseif(count($priorCreditOrders) > 1)
+                    @foreach($priorCreditOrders as $pco)
+                        <div class="info-row" style="font-size: 9.5px;">
+                            <span>• Ticket #{{ $pco['ticket_number'] }} ({{ $pco['credit_date'] ? $pco['credit_date']->format('d/m/Y') : '-' }})</span>
+                            <span>{{ number_format($pco['balance_amount'], 0, '.', '') }} DA</span>
+                        </div>
+                    @endforeach
+                @endif
             @endif
         </div>
 
@@ -446,24 +505,31 @@
                     @php
                         $isKilo = $item->service_id === 4 || str_contains(strtolower($item->service->name), 'kilo');
                         $isCarpet = $item->isCarpet();
+                        $isItemDelivered = $order->status === 'delivered' || (bool)$item->is_delivered;
                     @endphp
                     <tr>
                         <td>
+                            <span style="display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000; text-align: center; line-height: 11px; font-size: 11px; font-weight: 900; margin-right: 4px; vertical-align: middle; font-family: monospace;">
+                                {{ $isItemDelivered ? 'X' : '' }}
+                            </span>
                             <span class="font-bold">{{ $item->garmentItem->name }}</span> 
-                            <span style="font-size: 9px; text-transform: uppercase;">({{ $item->service->name }})</span>
+                            <span style="font-size: 10px; font-weight: 900 !important; color: #000000 !important; text-transform: uppercase;">({{ $item->service->name }})</span>
+                            @if($isItemDelivered)
+                                <span style="font-size: 10px; font-weight: 900 !important; color: #000000 !important; text-transform: uppercase; margin-left: 2px;">(LIVRÉ)</span>
+                            @endif
                             @if($isKilo && $item->pieces)
-                                <span style="font-size: 9px; font-weight: bold; color: #555;">[{{ $item->pieces }} pcs]</span>
+                                <span style="font-size: 10px; font-weight: 900 !important; color: #000000 !important;">[{{ $item->pieces }} pcs]</span>
                             @elseif($isCarpet && $item->pieces)
-                                <span style="font-size: 9px; font-weight: bold; color: #555;">[{{ $item->pieces }} pcs]</span>
+                                <span style="font-size: 10px; font-weight: 900 !important; color: #000000 !important;">[{{ $item->pieces }} pcs]</span>
                             @endif
 
                             @if($isCarpet)
                                 @if($item->is_measured && $item->area)
-                                    <div style="font-size: 9px; font-weight: bold; color: #222;">
+                                    <div style="font-size: 10px; font-weight: 900 !important; color: #000000 !important; font-style: normal !important;">
                                         📏 {{ $item->length }}m × {{ $item->width }}m = {{ $item->area }} m² ({{ number_format($item->unit_price, 0, '.', '') }} DA/m²)
                                     </div>
                                 @else
-                                    <div style="font-size: 9px; font-style: italic; color: #555;">
+                                    <div style="font-size: 10px; font-weight: 900 !important; color: #000000 !important; font-style: normal !important;">
                                         📏 {{ number_format($item->unit_price, 0, '.', '') }} DA/m² (Métrage à l'atelier)
                                     </div>
                                 @endif
@@ -499,7 +565,7 @@
                         </td>
                         <td class="text-right font-bold">
                             @if($isCarpet && !$item->is_measured)
-                                <span style="font-size: 9px; font-style: italic; color: #666;">À mesurer</span>
+                                <span style="font-size: 10px; font-weight: 900 !important; color: #000000 !important; font-style: normal !important;">À mesurer</span>
                             @else
                                 {{ number_format($item->total_price, 0, '.', '') }} DA
                             @endif
@@ -508,6 +574,10 @@
                 @endforeach
             </tbody>
         </table>
+
+        <div style="font-size: 10px; font-weight: 900 !important; margin: 1mm 0 2mm 0; text-align: center; color: #000000 !important; font-style: normal !important;">
+            [X] Article livré &nbsp;|&nbsp; [ ] Non livré (au pressing)
+        </div>
 
         <div class="divider"></div>
 
@@ -551,7 +621,7 @@
                 </div>
             @endif
             <div class="totals-row">
-                <span>Total:</span>
+                <span>Total commande:</span>
                 <span>{{ number_format($order->total_amount, 0, '.', '') }} DA</span>
             </div>
             <div class="totals-row">
@@ -559,9 +629,20 @@
                 <span class="font-bold">{{ number_format($order->paid_amount, 0, '.', '') }} DA</span>
             </div>
             <div class="totals-row big">
-                <span>RESTE À PAYER:</span>
+                <span>{{ $isCurrentOrderCredit ? 'RESTE À PAYER (CRÉDIT) :' : 'RESTE À PAYER :' }}</span>
                 <span>{{ number_format($order->balance_amount, 0, '.', '') }} DA</span>
             </div>
+
+            @if($hasPriorCredit)
+                <div class="totals-row" style="margin-top: 1mm;">
+                    <span>+ Crédit antérieur{{ $priorCreditDate ? ' (du ' . $priorCreditDate->format('d/m/Y') . ')' : '' }}:</span>
+                    <span class="font-bold">{{ number_format($clientPriorCredit, 0, '.', '') }} DA</span>
+                </div>
+                <div class="totals-row big" style="border-top: 1px dashed #000; margin-top: 1mm;">
+                    <span>TOTAL GLOBAL DÛ CLIENT:</span>
+                    <span>{{ number_format($clientPriorCredit + $order->balance_amount, 0, '.', '') }} DA</span>
+                </div>
+            @endif
         </div>
 
         @if($order->remarks)
@@ -582,23 +663,28 @@
             <p class="footer-clause font-bold">⚠️ IMPORTANT : Présentation obligatoire de ce ticket lors du retrait des vêtements.</p>
             <p class="footer-clause">1. Les vêtements doivent être retirés au maximum sous 30 jours.</p>
             <p class="footer-clause">2. En cas de perte, le dédommagement se fera selon la réglementation.</p>
-            <p class="text-center font-bold" style="margin-top: 4mm; font-size: 10px;">Merci pour votre confiance !</p>
             
             <!-- Simulated barcode text -->
             <div class="barcode-text text-center font-mono">{{ $order->ticket_number }}</div>
 
-            <!-- Code QR du reçu digital client -->
-            <div class="qrcode-container text-center">
+            <!-- Code QR du reçu digital client (Centré au milieu) -->
+            <div class="qrcode-container text-center" style="display: flex; justify-content: center; align-items: center; width: 100%; margin: 2mm auto 1mm auto;">
                 @php
                     $receiptUrl = \App\Http\Controllers\TicketPrintController::getPublicReceiptUrl($order->ticket_number, true);
                 @endphp
                 {!! QrCode::size(110)->margin(1)->generate($receiptUrl) !!}
-                <div style="font-size: 8px; font-weight: normal; margin-top: 3px; color: #333; font-family: sans-serif;">
-                    Scannez pour télécharger le reçu PDF
-                </div>
             </div>
+
+            <p class="font-bold text-center" style="text-align: center; font-weight: bold; margin-top: 1mm; margin-bottom: 1mm;">*** MERCI DE VOTRE VISITE ***</p>
+
+            <!-- Avance papier optimale (18mm) positionnant le code QR et le texte au-dessus de la lame du massicot automatique -->
+            <div style="height: 18mm; width: 100%; clear: both;"></div>
         </div>
     </div>
+
+    <!-- Signal de fin de page déclenchant la découpe automatique du massicot de l'imprimante entre le reçu et l'étiquette cintre -->
+    <!-- \x1d\x56\x42\x00 -->
+    <div class="cut-break" style="page-break-after: always !important; break-after: page !important; height: 0; line-height: 0; clear: both;"></div>
 
     <!-- PART 2: Single Adapted Hanger Tag -->
     <div class="page-block tag-block">
@@ -686,8 +772,14 @@
                 </div>
             </div>
         @endif
+        <!-- Avance papier optimale (18mm) à la fin de l'étiquette cintre -->
+        <div style="height: 18mm; width: 100%; clear: both;"></div>
     </div>
     </div> <!-- /print-wrapper -->
+
+    <!-- Signal de fin de page final déclenchant le massicot automatique de l'imprimante -->
+    <!-- \x1d\x56\x42\x00 -->
+    <div class="cut-break" style="page-break-after: always !important; break-after: page !important; height: 0; line-height: 0; clear: both;"></div>
 
     <!-- Auto Print & Navigation Scripts -->
     <script>

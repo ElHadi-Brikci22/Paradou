@@ -26,9 +26,109 @@
         grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     }
 
-    /* Collapsed Cart Rail animations and theme styles */
+    /* Options Modal - Screen-fitting Landscape Width & Internal Scroll */
+    #options-modal-box {
+        width: 95vw !important;
+        max-width: 1220px !important;
+        height: 86vh !important;
+        max-height: 86vh !important;
+    }
+    .options-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) !important;
+        gap: 12px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-right: 6px !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(99, 102, 241, 0.6) rgba(15, 23, 42, 0.5);
+    }
+    .options-grid::-webkit-scrollbar {
+        width: 8px !important;
+        display: block !important;
+    }
+    .options-grid::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 6px;
+    }
+    .options-grid::-webkit-scrollbar-thumb {
+        background: rgba(99, 102, 241, 0.6);
+        border-radius: 6px;
+    }
+    .options-grid::-webkit-scrollbar-thumb:hover {
+        background: rgba(99, 102, 241, 0.9);
+    }
+    .option-card-item {
+        height: 122px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+    .option-card-img-box {
+        width: 100% !important;
+        height: 80px !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+    .option-card-img-box img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 8px !important;
+    }
+    #modal-colors-container .option-card-img-box img {
+        object-fit: contain !important;
+    }
+
+    /* Cart panel & scrollable items container */
     #checkout-cart-panel {
         will-change: width;
+        height: 100% !important;
+        max-height: 100% !important;
+    }
+    #cart-expanded-content {
+        height: 100% !important;
+        max-height: 100% !important;
+    }
+    #cart-items-container {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        min-height: 0 !important;
+        flex: 1 1 0% !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(99, 102, 241, 0.5) rgba(15, 23, 42, 0.4);
+        scroll-behavior: smooth;
+    }
+    #cart-items-container::-webkit-scrollbar {
+        width: 6px !important;
+        display: block !important;
+    }
+    #cart-items-container::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 4px;
+    }
+    #cart-items-container::-webkit-scrollbar-thumb {
+        background: rgba(99, 102, 241, 0.5);
+        border-radius: 4px;
+    }
+    #cart-items-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(99, 102, 241, 0.85);
+    }
+    .theme-light #cart-items-container {
+        scrollbar-color: rgba(99, 102, 241, 0.5) #e2e8f0;
+    }
+    .theme-light #cart-items-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+    .theme-light #cart-items-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .theme-light #cart-items-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
     }
     #cart-collapsed-rail {
         user-select: none;
@@ -151,7 +251,8 @@
                 </button>
             </div>
 
-            <!-- Pricing Mode Switcher -->
+            <!-- Pricing Mode Switcher (Visible uniquement pour l'administrateur) -->
+            @if(auth()->user()->role === 'admin')
             <div class="flex items-center space-x-1.5">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tarif :</span>
                 <div class="flex bg-slate-950/70 p-0.5 rounded-lg border border-slate-800">
@@ -165,12 +266,13 @@
                     </button>
                 </div>
             </div>
+            @endif
         </div>
     </div>
 
     <!-- Categories Bar (Row 2: Target Publics on Left, Cart Toggle on Right - In Yellow Box Area) -->
     <div id="targets-bar" class="bg-slate-900/50 px-4 py-1.5 border-b border-slate-800/80 shrink-0 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
-        <div class="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
+        <div id="targets-pills-list" class="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
             @foreach($targets as $target)
                 <button onclick="selectTarget({{ $target->id }})" 
                         id="target-pill-{{ $target->id }}" 
@@ -181,21 +283,24 @@
         </div>
 
         <!-- Cart Toggle Button in Categories Bar (Right side - In Yellow Box Area) -->
-        <button onclick="toggleCartPanel()" id="cart-toggle-header-btn" 
-                class="bg-slate-800 hover:bg-slate-700/90 border border-slate-700/60 hover:border-slate-600 px-3 py-1 rounded-lg text-xs font-bold text-slate-200 flex items-center space-x-2 cursor-pointer transition-all shadow-xs active:scale-95 shrink-0 ml-auto" 
-                title="Afficher / Réduire le panier (F4)">
-            <span class="text-sm">🛒</span>
-            <span id="cart-toggle-header-label">Panier</span>
-            <span id="cart-toggle-header-badge" class="text-[10px] bg-indigo-500/20 text-indigo-300 font-bold px-1.5 py-0.5 rounded-full font-mono">0</span>
-            <span id="cart-toggle-header-arrow" class="text-slate-400 text-xs">▶</span>
-        </button>
+        <div id="targets-cart-slot" class="shrink-0 ml-auto">
+            <button onclick="toggleCartPanel()" id="cart-toggle-header-btn" 
+                    class="bg-slate-800 hover:bg-slate-700/90 border border-slate-700/60 hover:border-slate-600 px-3 py-1 rounded-lg text-xs font-bold text-slate-200 flex items-center space-x-2 cursor-pointer transition-all shadow-xs active:scale-95" 
+                    title="Afficher le panier (F4)">
+                <span class="text-sm">🛒</span>
+                <span id="cart-toggle-header-label">Panier</span>
+                <span id="cart-toggle-header-badge" class="text-[10px] bg-indigo-500/20 text-indigo-300 font-bold px-1.5 py-0.5 rounded-full font-mono">0</span>
+                <span id="cart-toggle-header-arrow" class="text-slate-400 text-xs">◀</span>
+            </button>
+        </div>
     </div>
 
     <!-- Subcategories Bar (Row 3: Positioned cleanly UNDER Categories, full width row) -->
-    <div id="subcategories-container" class="hidden bg-slate-900/70 px-4 py-1.5 border-b border-slate-800/80 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <div id="subcategories-container" class="hidden bg-slate-900/70 px-4 py-1.5 border-b border-slate-800/80 shrink-0 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div id="subcategories-bar" class="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
             <!-- Rendered dynamically by renderSubcategoryPills() -->
         </div>
+        <div id="subcategories-cart-slot" class="shrink-0 ml-auto"></div>
     </div>
 
     <!-- Items Grid (Scrollable central container - maximized space for articles) -->
@@ -214,10 +319,10 @@
 </div>
 
 <!-- Right Panel: Checkout / Cart (Dynamic: Expanded w-96 or Collapsed w-14) -->
-<div id="checkout-cart-panel" class="w-96 shrink-0 bg-slate-800/40 backdrop-blur-md flex flex-col overflow-hidden border-l border-slate-700/50 transition-all duration-300 ease-in-out relative">
+<div id="checkout-cart-panel" class="w-14 shrink-0 bg-slate-800/40 backdrop-blur-md flex flex-col h-full max-h-full min-h-0 overflow-hidden border-l border-slate-700/50 transition-all duration-300 ease-in-out relative">
 
     <!-- 1. Collapsed Side Rail (Visible when cart is reduced on the side) -->
-    <div id="cart-collapsed-rail" class="hidden flex-col items-center justify-between h-full py-4 px-1.5 select-none hover:bg-slate-800/60 transition-colors cursor-pointer w-full group" onclick="toggleCartPanel(event)" title="Cliquer pour afficher le panier (F4)">
+    <div id="cart-collapsed-rail" class="flex flex-col items-center justify-between h-full py-4 px-1.5 select-none hover:bg-slate-800/60 transition-colors cursor-pointer w-full group" onclick="toggleCartPanel(event)" title="Cliquer pour afficher le panier (F4)">
         <!-- Rail Top: Expand button -->
         <div class="flex flex-col items-center space-y-1.5 w-full">
             <button type="button" onclick="toggleCartPanel(event)" 
@@ -256,7 +361,7 @@
     </div>
 
     <!-- 2. Expanded Cart Content (Normal Full Cart) -->
-    <div id="cart-expanded-content" class="flex flex-col h-full w-full overflow-hidden">
+    <div id="cart-expanded-content" class="hidden flex flex-col h-full max-h-full min-h-0 w-full overflow-hidden">
 
         <!-- Sticky Kilo Weight Banner (Visible when kilo items are in cart) -->
         <div id="cart-kilo-summary-bar" class="hidden shrink-0 bg-slate-800/90 border-b border-amber-500/20 px-4 py-2.5 flex items-center justify-between shadow-sm">
@@ -279,15 +384,29 @@
             <button type="button" onclick="toggleCartPanel()" 
                     class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg border border-slate-700 hover:border-slate-600 text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
                     title="Réduire le panier sur le côté (F4)">
-                <span class="text-[11px]">Réduire</span>
+                <span class="text-[11px]">Réduire le panier</span>
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
         </div>
 
-    <!-- Cart items list (Scrollable) -->
-    <div class="flex-1 overflow-y-auto p-4 space-y-3" id="cart-items-container">
+        <!-- Middle Cart Items Sub-header (With Dedicated Reduce / Expand Button) -->
+        <div id="cart-items-section-header" class="px-4 py-1.5 bg-slate-850/90 border-b border-slate-700/60 flex items-center justify-between shrink-0 select-none">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
+                <span>📦 Liste des Articles</span>
+                <span id="cart-middle-count-badge" class="text-[9px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.2 rounded-full font-mono font-bold border border-indigo-500/30">0</span>
+            </span>
+            <button type="button" onclick="toggleCartItemsMiddleSection()" id="btn-toggle-middle-section"
+                    class="text-[10px] font-bold text-indigo-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded-md border border-slate-700 transition-all cursor-pointer flex items-center space-x-1 shadow-xs active:scale-95"
+                    title="Réduire ou déplier la liste des articles au milieu">
+                <span id="middle-section-toggle-label">Réduire la liste</span>
+                <span id="middle-section-toggle-icon" class="text-[9px]">▲</span>
+            </button>
+        </div>
+
+    <!-- Cart items list (Scrollable middle container) -->
+    <div class="flex-1 min-h-0 max-h-full overflow-y-auto p-4 space-y-3 transition-all duration-300" id="cart-items-container">
         <!-- Rendered dynamically by JS -->
         <div id="cart-empty" class="flex flex-col items-center justify-center h-full text-slate-500 py-12">
             <svg class="h-12 w-12 mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -298,8 +417,18 @@
         </div>
     </div>
 
+    <!-- Interactive Details Toggle Bar (Middle section separator) -->
+    <button type="button" onclick="togglePaymentDetailsView()" id="full-width-details-toggle-bar"
+            class="w-full shrink-0 bg-slate-850 hover:bg-slate-800 border-t border-b border-slate-700/60 py-2 px-4 text-center text-xs font-bold text-indigo-300 hover:text-white transition-all cursor-pointer flex items-center justify-between select-none shadow-xs">
+        <span class="flex items-center space-x-1.5">
+            <span>⚙️</span>
+            <span id="details-bar-toggle-title" class="uppercase text-[10px] tracking-wider font-bold">Détails du ticket & Options</span>
+        </span>
+        <span id="details-bar-toggle-arrow" class="text-[10px] font-mono font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded shadow-xs">▲ Déplier les détails</span>
+    </button>
+
     <!-- Cart totals & submit panel (Shrink-0) -->
-    <div class="bg-slate-900 border-t border-slate-700/50 p-4 shrink-0 transition-all duration-300">
+    <div class="bg-slate-900 p-4 shrink-0 transition-all duration-300">
         
         <!-- 1. Collapsed View (Review Cart Mode) -->
         <div id="billing-collapsed-view" class="space-y-2 py-1">
@@ -309,158 +438,50 @@
                 </span>
                 <span id="total-weight-collapsed" class="text-xs font-mono font-black">0.00 kg</span>
             </div>
-            <div class="flex items-center justify-between gap-3">
+
+            <!-- Ticket N° & Delivery Date Summary Row (Visible directly in collapsed view!) -->
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
+                <div class="flex items-center space-x-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ticket N° :</span>
+                    <span id="collapsed-ticket-number-badge" class="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded shadow-xs">
+                        @if(isset($editingOrder) && $editingOrder)
+                            {{ $editingOrder->ticket_number }}
+                        @else
+                            {{ $nextTicketNumber }}
+                        @endif
+                    </span>
+                </div>
+                <div class="flex items-center space-x-1.5 text-[10px] text-slate-400">
+                    <span>Livraison :</span>
+                    <span id="collapsed-delivery-date-badge" class="font-mono text-slate-200 font-bold bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700/60">
+                        Date
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
                 <div class="flex-1">
                     <span class="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Net à Payer</span>
                     <span id="total-net-collapsed" class="text-lg font-black text-indigo-400 font-mono">0 DA</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <button type="button" onclick="openPaymentView()" 
-                            class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-bold border border-slate-700 transition-all cursor-pointer shadow-sm" title="Voir les options (remise, date, express...)">
-                        ⚙️ Détails
+                            class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-indigo-300 hover:text-white rounded-xl text-xs font-bold border border-slate-700 hover:border-indigo-500/40 transition-all cursor-pointer shadow-sm flex items-center space-x-1" 
+                            title="Ouvrir / Afficher les détails du ticket (remise, date, N° ticket, express...)">
+                        <span>⚙️ Détails</span>
+                        <span class="text-[10px] text-indigo-400">▲</span>
                     </button>
-                    <button type="button" onclick="openCheckoutPaymentModal()" 
+                    <button type="button" onclick="startCheckoutValidationFlow()" 
                             class="bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold py-2.5 px-4 rounded-xl shadow-lg shadow-indigo-600/25 active:translate-y-0.5 transition-all flex items-center justify-center space-x-1.5 cursor-pointer text-xs">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <span>Valider & Imprimer ➜</span>
+                        <span>Valider la Commande ➜</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- 2. Expanded View (Payment Mode) - Hidden by default -->
-        <div id="billing-expanded-view" class="hidden space-y-4">
-            <!-- Title Header -->
-            <div class="border-b border-slate-800 pb-2 flex items-center justify-between">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Détails du Règlement</h3>
-                <button type="button" onclick="closePaymentView()" class="text-[10px] font-bold text-slate-500 hover:text-slate-300 uppercase tracking-wider cursor-pointer">
-                    ⬅ Retour
-                </button>
-            </div>
-
-            <!-- Billing Recap -->
-            <div class="space-y-2.5 text-xs">
-                <!-- Sous-total brut -->
-                <div class="flex justify-between text-slate-400">
-                    <span>Sous-total brut</span>
-                    <span id="total-brut" class="font-semibold font-mono">0.00 DA</span>
-                </div>
-
-                <!-- Total weight for kilo service -->
-                <div id="cart-kilo-weight-badge-expanded" class="hidden flex items-center justify-between bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg text-amber-400">
-                    <span class="text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1">
-                        <span>⚖️ Poids Total (Au Kilo)</span>
-                    </span>
-                    <span id="total-weight-expanded" class="text-xs font-mono font-black">0.00 kg (0 g)</span>
-                </div>
-
-                <!-- Discount Input & Type -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center space-x-1.5 shrink-0">
-                        <span class="font-semibold text-indigo-400 uppercase tracking-wider text-[10px]">Remise</span>
-                        <select id="discount-type-select" onchange="changeDiscountType()" 
-                                class="bg-slate-850 border border-slate-700 rounded text-[9px] font-bold text-indigo-300 py-0.5 px-1 focus:outline-none">
-                            @if(auth()->user()->role === 'admin')
-                                <option value="percent">%</option>
-                                <option value="fixed">DA</option>
-                            @else
-                                <option value="fixed" selected>DA</option>
-                            @endif
-                        </select>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="text-[10px] text-slate-500">(<span id="discount-display-percent">0</span>%)</span>
-                        <input type="number" id="discount-percent-input" oninput="updateCustomDiscount()" value="0" min="0" step="1"
-                               class="w-24 bg-slate-800 border border-slate-700 text-indigo-400 rounded-md px-2 py-1 text-xs text-right font-bold focus:outline-none focus:border-indigo-500 font-mono">
-                        <span id="total-discount" class="text-indigo-400 font-bold font-mono w-16 text-right">- 0 DA</span>
-                    </div>
-                </div>
-
-                <!-- Deposit amount paid -->
-                <div class="flex items-center justify-between">
-                    <span class="font-semibold text-slate-400 uppercase tracking-wider text-[10px]">Acompte payé</span>
-                    <div class="flex items-center space-x-1.5">
-                        <input type="number" id="paid-amount-input" oninput="updateCartCalculations()" onclick="openCheckoutPaymentModal()" value="0" min="0" step="10"
-                               class="w-24 bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-xs text-right font-bold text-white focus:outline-none focus:border-indigo-500 font-mono cursor-pointer" title="Cliquer pour ouvrir le pavé tactile">
-                        <button type="button" onclick="openCheckoutPaymentModal()" 
-                                class="px-2 py-1 bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-300 hover:text-white rounded text-[11px] font-bold transition-all cursor-pointer" title="Ouvrir le pavé tactile">
-                            🔢 Pavé
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Net à Payer (Grand Total Box) -->
-                <div class="flex items-center justify-between bg-indigo-500/10 p-2 rounded-lg border border-indigo-500/20 my-1">
-                    <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Net à Payer</span>
-                    <span id="total-net-expanded" class="text-sm font-black text-indigo-400 font-mono">0.00 DA</span>
-                </div>
-
-                <!-- Remaining balance (Solde Box) -->
-                <div class="flex items-center justify-between bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 my-1">
-                    <span class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Reste à payer (Solde)</span>
-                    <span id="remaining-balance" class="text-sm font-black text-amber-500 font-mono">0.00 DA</span>
-                </div>
-            </div>
-
-            <!-- Express Mode Toggle Switch -->
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all select-none">
-                <div class="flex items-center space-x-2">
-                    <span class="flex h-2 w-2 relative">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                    </span>
-                    <span class="text-xs font-black text-red-500 dark:text-red-400 uppercase tracking-wider">Commande Express</span>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="express-toggle-input" onchange="toggleExpressMode()" class="sr-only peer">
-                    <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
-                </label>
-            </div>
-
-            <!-- Inputs for delivery date and remarks -->
-            <div class="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Livraison Prévue</label>
-                    <input type="date" id="delivery-date-input" 
-                           class="w-full bg-slate-850 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Caisse Ticket N°</label>
-                    @if(isset($editingOrder) && $editingOrder)
-                        <input type="text" id="ticket-number-input" value="{{ $editingOrder->ticket_number }}" readonly
-                               class="w-full bg-slate-850 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-amber-400 font-mono text-center cursor-not-allowed">
-                    @else
-                        <div class="w-full bg-slate-850/80 border border-slate-700/60 rounded-md px-2 py-1.5 text-center flex items-center justify-center space-x-1.5 select-none" title="Attribué automatiquement par le système lors de la validation">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span class="text-[11px] font-bold text-slate-300">À la validation</span>
-                        </div>
-                        <input type="hidden" id="ticket-number-input" value="">
-                    @endif
-                </div>
-            </div>
-            <div>
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Remarques / Notes du ticket</label>
-                <input type="text" id="remarks-input" placeholder="Ex: suspendu, urgent, ..."
-                       class="w-full bg-slate-850 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500">
-            </div>
-
-            <!-- No Print Checkbox -->
-            <div class="flex items-center space-x-2 py-1 select-none">
-                <input type="checkbox" id="no-print-toggle" class="rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4">
-                <label for="no-print-toggle" class="text-xs font-semibold text-slate-300 cursor-pointer">Ne pas imprimer de ticket</label>
-            </div>
-
-            <!-- Submit action inside expanded view -->
-            <div class="pt-2">
-                <button type="button" onclick="openCheckoutPaymentModal()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/20 active:translate-y-0.5 transition-all flex items-center justify-center space-x-2 cursor-pointer">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>Valider & Imprimer le Ticket</span>
-                </button>
-            </div>
         </div>
     </div>
     </div>
@@ -468,385 +489,20 @@
 
 <!-- ================= MODALS OVERLAYS ================= -->
 
-<div id="options-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-[500px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden transform scale-95 transition-all">
-        <!-- Header -->
-        <div class="px-6 py-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-            <div>
-                <h3 class="text-base font-bold text-white font-display">Options de l'article</h3>
-                <p id="options-modal-item-name" class="text-xs text-slate-400">Pantalon classique</p>
-            </div>
-            <button onclick="closeOptionsModal()" class="text-slate-400 hover:text-white">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Content (Scrollable list of choices) -->
-        <div class="p-6 overflow-y-auto space-y-5">
-            <!-- Colors Selection -->
-            @php
-                $colorMap = [
-                    'argent' => ['bg' => '#c0c0c0', 'text' => '#000000', 'border' => '#a9a9a9'],
-                    'azur' => ['bg' => '#007fff', 'text' => '#ffffff', 'border' => '#005fcf'],
-                    'beige' => ['bg' => '#f5f5dc', 'text' => '#000000', 'border' => '#d2b48c'],
-                    'blanc' => ['bg' => '#ffffff', 'text' => '#000000', 'border' => '#cbd5e1'],
-                    'blanc cassé' => ['bg' => '#fcf6eb', 'text' => '#000000', 'border' => '#cbd5e1'],
-                    'bleu' => ['bg' => '#2563eb', 'text' => '#ffffff', 'border' => '#1d4ed8'],
-                    'bleu ciel' => ['bg' => '#bae6fd', 'text' => '#000000', 'border' => '#7dd3fc'],
-                    'bleu marine' => ['bg' => '#0f172a', 'text' => '#ffffff', 'border' => '#334155'],
-                    'bleu turquoise' => ['bg' => '#2dd4bf', 'text' => '#000000', 'border' => '#14b8a6'],
-                    'blond' => ['bg' => '#fef08a', 'text' => '#000000', 'border' => '#fde047'],
-                    'blond vénitien' => ['bg' => '#fda4af', 'text' => '#000000', 'border' => '#f43f5e'],
-                    'bordeaux' => ['bg' => '#991b1b', 'text' => '#ffffff', 'border' => '#7f1d1d'],
-                    'brun' => ['bg' => '#78350f', 'text' => '#ffffff', 'border' => '#451a03'],
-                    'châtain' => ['bg' => '#a16207', 'text' => '#ffffff', 'border' => '#78350f'],
-                    'écru' => ['bg' => '#f5f5f5', 'text' => '#000000', 'border' => '#e5e5e5'],
-                    'fauve' => ['bg' => '#c2410c', 'text' => '#ffffff', 'border' => '#9a3412'],
-                    'grenat' => ['bg' => '#881337', 'text' => '#ffffff', 'border' => '#4c0519'],
-                    'gris' => ['bg' => '#4b5563', 'text' => '#ffffff', 'border' => '#374151'],
-                    'indigo' => ['bg' => '#4338ca', 'text' => '#ffffff', 'border' => '#3730a3'],
-                    'ivoire' => ['bg' => '#fffff0', 'text' => '#000000', 'border' => '#fde047'],
-                    'jaune' => ['bg' => '#eab308', 'text' => '#000000', 'border' => '#ca8a04'],
-                    'kaki' => ['bg' => '#854d0e', 'text' => '#ffffff', 'border' => '#a16207'],
-                    'marron' => ['bg' => '#451a03', 'text' => '#ffffff', 'border' => '#291002'],
-                    'mauve' => ['bg' => '#c084fc', 'text' => '#000000', 'border' => '#a855f7'],
-                    'or' => ['bg' => '#ffd700', 'text' => '#000000', 'border' => '#b5a642'],
-                    'orange' => ['bg' => '#ea580c', 'text' => '#ffffff', 'border' => '#c2410c'],
-                    'rose' => ['bg' => '#f472b6', 'text' => '#ffffff', 'border' => '#ec4899'],
-                    'rouge' => ['bg' => '#dc2626', 'text' => '#ffffff', 'border' => '#b91c1c'],
-                    'saumon' => ['bg' => '#fca5a5', 'text' => '#000000', 'border' => '#f87171'],
-                    'sépia' => ['bg' => '#78350f', 'text' => '#ffffff', 'border' => '#451a03'],
-                    'vert' => ['bg' => '#16a34a', 'text' => '#ffffff', 'border' => '#15803d'],
-                    'vert émeraude' => ['bg' => '#059669', 'text' => '#ffffff', 'border' => '#047857'],
-                    'vert eau' => ['bg' => '#a7f3d0', 'text' => '#065f46', 'border' => '#6ee7b7'],
-                    'vert pistache' => ['bg' => '#bef264', 'text' => '#3f6212', 'border' => '#a3e635'],
-                    'vert olive' => ['bg' => '#65a30d', 'text' => '#ffffff', 'border' => '#4d7c0f'],
-                    'violet' => ['bg' => '#7c3aed', 'text' => '#ffffff', 'border' => '#6d28d9'],
-                    'noir' => ['bg' => '#09090b', 'text' => '#ffffff', 'border' => '#3f3f46'],
-                    'fushia' => ['bg' => '#d946ef', 'text' => '#ffffff', 'border' => '#c026d3']
-                ];
-            @endphp
-            <div>
-                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Couleur(s)</span>
-                <div class="flex flex-wrap gap-1.5" id="modal-colors-container">
-                    @foreach($colors as $color)
-                        @php
-                            $normalizedColor = strtolower(trim($color));
-                            $c = $colorMap[$normalizedColor] ?? ['bg' => '#0f172a', 'text' => '#94a3b8', 'border' => '#334155'];
-                            $isMapped = isset($colorMap[$normalizedColor]);
-                        @endphp
-                        <button onclick="toggleItemOption('colors', '{{ $color }}', this)" 
-                                data-color-btn="{{ $isMapped ? 'true' : 'false' }}"
-                                data-bg="{{ $c['bg'] }}"
-                                data-text="{{ $c['text'] }}"
-                                data-border="{{ $c['border'] }}"
-                                style="background-color: {{ $c['bg'] }}; color: {{ $c['text'] }}; border-color: {{ $c['border'] }}; font-weight: bold;"
-                                class="option-badge px-3 py-1 rounded-full text-xs border transition-all cursor-pointer">
-                            {{ $color }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Motifs Selection -->
-            <div>
-                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Motif(s)</span>
-                <div class="flex flex-wrap gap-1.5" id="modal-patterns-container">
-                    @foreach($patterns as $pattern)
-                        <button onclick="toggleItemOption('patterns', '{{ $pattern }}', this)" 
-                                data-pattern-btn="true"
-                                class="option-badge px-3 py-1 rounded-full text-xs border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 transition-colors">
-                            {{ $pattern }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Defects Selection -->
-            <div>
-                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Défaut(s) signalé(s)</span>
-                <div class="flex flex-wrap gap-1.5" id="modal-defects-container">
-                    @foreach($defects as $defect)
-                        <button onclick="toggleItemOption('defects', '{{ $defect }}', this)" 
-                                class="option-badge px-3 py-1 rounded-full text-xs border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 transition-colors">
-                            {{ $defect }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Stains Selection -->
-            <div>
-                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Tache(s) à traiter</span>
-                <div class="flex flex-wrap gap-1.5" id="modal-stains-container">
-                    @foreach($stains as $stain)
-                        <button onclick="toggleItemOption('stains', '{{ $stain }}', this)" 
-                                class="option-badge px-3 py-1 rounded-full text-xs border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 transition-colors">
-                            {{ $stain }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Custom notes -->
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Notes particulières</label>
-                <input type="text" id="modal-notes-input" placeholder="Ex: à recoudre, repasser à part, ..." 
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="px-6 py-4 bg-slate-900 border-t border-slate-700 flex justify-end space-x-3">
-            <button onclick="closeOptionsModal()" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-white transition-colors">Annuler</button>
-            <button onclick="saveItemOptions()" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors">Enregistrer</button>
-        </div>
+@include('checkout.partials.order-details-modal')
+    </div>
     </div>
 </div>
 
-<!-- 2. New Client Modal -->
-<div id="new-client-modal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-96 flex flex-col shadow-2xl overflow-hidden transform scale-100 transition-all">
-        <!-- Header -->
-        <div class="px-6 py-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-            <h3 class="text-base font-bold text-white font-display">Nouveau Client</h3>
-            <button onclick="closeNewClientModal()" class="text-slate-400 hover:text-white">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+<!-- ================= MODALS OVERLAYS ================= -->
 
-        <!-- Content -->
-        <form id="new-client-form" onsubmit="submitNewClient(event)" class="p-6 space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Nom Complet *</label>
-                <input type="text" id="new-client-name" required
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Téléphone</label>
-                <input type="text" id="new-client-phone"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Remise par défaut (%)</label>
-                <input type="number" id="new-client-discount" min="0" max="100" value="0"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Adresse</label>
-                <input type="text" id="new-client-address"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Remarques</label>
-                <input type="text" id="new-client-remarks"
-                       class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
+@include('checkout.partials.options-modal')
 
-            <!-- Error message container -->
-            <div id="new-client-error" class="hidden text-xs text-rose-400 font-medium"></div>
+@include('checkout.partials.new-client-modal')
 
-            <!-- Form buttons -->
-            <div class="pt-2 flex justify-end space-x-3">
-                <button type="button" onclick="closeNewClientModal()" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-white transition-colors">Annuler</button>
-                <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors">Enregistrer</button>
-            </div>
-        </form>
-    </div>
-</div>
+@include('checkout.partials.client-select-modal')
 
-<!-- 3. Client Selection Modal -->
-<div id="client-select-modal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden transform scale-100 transition-all">
-        <!-- Header -->
-        <div class="px-6 py-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-            <h3 class="text-base font-bold text-white font-display">Associer un Client</h3>
-            <button onclick="closeClientSelectionModal()" class="text-slate-400 hover:text-white cursor-pointer">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Content -->
-        <div class="p-6 space-y-4">
-            <div class="flex gap-2">
-                <div class="relative flex-1">
-                    <input type="text" id="client-search-input" oninput="searchClients(this.value)" 
-                           placeholder="Rechercher client (nom, code, tél)..." 
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-8 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
-                    <div class="absolute left-3.5 top-3.5 text-slate-500">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                </div>
-                <button type="button" onclick="triggerNewClientFromSelect()" 
-                        class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center cursor-pointer transition-colors shadow-lg shadow-indigo-600/10">
-                    + Nouveau
-                </button>
-            </div>
-
-            <!-- Results list -->
-            <div id="client-select-results" class="bg-slate-900 border border-slate-700/60 rounded-xl max-h-60 overflow-y-auto divide-y divide-slate-800/60 hidden">
-                <!-- Populated by JS -->
-            </div>
-
-            <div id="client-select-empty" class="text-center py-6 text-slate-500 text-xs">
-                Saisissez au moins 2 caractères pour rechercher un client.
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 4. Modal Encaissement & Pavé Numérique Tactile (Calculatrice Compacte) -->
-<div id="checkout-payment-modal" class="hidden fixed inset-0" style="display: none; position: fixed; inset: 0; z-index: 999999; background-color: rgba(2, 6, 23, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 12px;" onclick="if(event.target === this) closeCheckoutPaymentModal()">
-    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150" style="width: 100%; max-width: 415px; max-height: 94vh; display: flex; flex-direction: column; margin: auto;" onclick="event.stopPropagation()">
-        
-        <!-- Header -->
-        <div class="px-4 py-2.5 bg-slate-800/90 border-b border-slate-700/80 flex justify-between items-center shrink-0">
-            <div class="flex items-center space-x-2.5">
-                <div class="h-8 w-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-base shadow-inner">
-                    💰
-                </div>
-                <div>
-                    <h3 class="text-xs font-extrabold text-white font-display flex items-center space-x-1.5">
-                        <span>Règlement & Acompte</span>
-                        <span id="cpay-ticket-badge" class="text-sky-400 font-mono text-[11px] px-1.5 py-0.2 rounded bg-sky-950/80 border border-sky-500/30">#...</span>
-                    </h3>
-                    <p class="text-[10px] text-slate-400">Client : <span id="cpay-client-name" class="font-bold text-slate-200">Client Passage</span></p>
-                </div>
-            </div>
-            <button type="button" onclick="closeCheckoutPaymentModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-700/60 transition-colors cursor-pointer" title="Fermer">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Body -->
-        <div class="p-3.5 space-y-2.5 overflow-y-auto">
-            <!-- Financial Recap Strip (Net, Versé, Solde) -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;" class="p-2 bg-slate-950/70 border border-slate-800 rounded-xl text-center font-mono">
-                <div class="bg-slate-900/70 p-1.5 rounded-lg border border-slate-800/90 flex flex-col justify-center">
-                    <span class="text-[9px] uppercase font-sans font-bold text-slate-400 block mb-0.5 whitespace-nowrap">Net à Payer</span>
-                    <span id="cpay-total-net" class="text-xs sm:text-sm font-black text-indigo-400 font-mono">0 DA</span>
-                </div>
-                <div class="bg-slate-900/70 p-1.5 rounded-lg border border-slate-800/90 flex flex-col justify-center">
-                    <span class="text-[9px] uppercase font-sans font-bold text-slate-400 block mb-0.5 whitespace-nowrap">Acompte Perçu</span>
-                    <span id="cpay-paid-display" class="text-xs sm:text-sm font-black text-emerald-400 font-mono">0 DA</span>
-                </div>
-                <div class="bg-slate-900/70 p-1.5 rounded-lg border border-slate-800/90 flex flex-col justify-center">
-                    <span class="text-[9px] uppercase font-sans font-bold text-slate-400 block mb-0.5 whitespace-nowrap">Reste Solde</span>
-                    <span id="cpay-balance-display" class="text-xs sm:text-sm font-black text-amber-400 font-mono">0 DA</span>
-                </div>
-            </div>
-
-            <!-- Interactive Calculator Display Screen (Number cleanly inside) -->
-            <div class="bg-slate-950 border-2 border-slate-700/80 focus-within:border-emerald-500/80 rounded-xl p-2.5 px-3.5 transition-all shadow-inner flex items-center justify-between overflow-hidden">
-                <div class="shrink-0 pr-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Versement / Acompte :</span>
-                    <span class="text-[9px] text-slate-500 font-sans">Pavé tactile</span>
-                </div>
-                <div class="flex items-baseline justify-end space-x-1.5 flex-1 min-w-0 pr-1">
-                    <input type="text" id="cpay-input-value" value="0" readonly
-                           style="background: transparent; border: none; outline: none; font-size: 1.65rem; font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; color: #34d399; width: 100%; max-width: 140px; cursor: default; padding: 0 4px;"
-                           class="select-all">
-                    <span class="text-xs font-bold text-emerald-500 font-mono shrink-0">DA</span>
-                </div>
-            </div>
-
-            <!-- Dynamic Feedback (Monnaie à rendre OU Solde différé OU Payé en totalité) -->
-            <div id="cpay-feedback-container">
-                <!-- Change box (if input > net) -->
-                <div id="cpay-change-box" class="hidden p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between text-xs">
-                    <span class="text-emerald-300 font-bold flex items-center space-x-1.5">
-                        <span>💵</span>
-                        <span>Monnaie à rendre au client :</span>
-                    </span>
-                    <span id="cpay-change-val" class="font-mono font-black text-emerald-300 text-xs">0 DA</span>
-                </div>
-                <!-- Balance box (if input < net) -->
-                <div id="cpay-partial-box" class="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between text-xs">
-                    <span class="text-amber-300 font-bold flex items-center space-x-1.5">
-                        <span>📝</span>
-                        <span>Reste à payer au retrait (Solde) :</span>
-                    </span>
-                    <span id="cpay-partial-val" class="font-mono font-black text-amber-300 text-xs">0 DA</span>
-                </div>
-                <!-- Fully paid box (if input == net) -->
-                <div id="cpay-full-box" class="hidden p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between text-xs">
-                    <span class="text-emerald-300 font-bold flex items-center space-x-1.5">
-                        <span>✅</span>
-                        <span>Commande réglée en totalité</span>
-                    </span>
-                    <span class="font-mono font-bold text-emerald-300 text-xs">Solde 0 DA</span>
-                </div>
-            </div>
-
-            <!-- Quick Preset: Totalité seule sur la ligne -->
-            <div>
-                <button type="button" onclick="cpaySetPreset('exact')" 
-                        class="w-full py-2 px-3 bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white rounded-xl text-xs font-bold border border-indigo-500/40 transition-all cursor-pointer text-center active:scale-98 shadow-sm flex items-center justify-center space-x-2">
-                    <svg class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    <span>Payer la totalité (Net)</span>
-                </button>
-            </div>
-
-            <!-- Tactile Numeric Keypad (4x3 Grid) -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;" class="pt-0.5">
-                <button type="button" onclick="cpayPressKey('7')" class="cpay-key">7</button>
-                <button type="button" onclick="cpayPressKey('8')" class="cpay-key">8</button>
-                <button type="button" onclick="cpayPressKey('9')" class="cpay-key">9</button>
-
-                <button type="button" onclick="cpayPressKey('4')" class="cpay-key">4</button>
-                <button type="button" onclick="cpayPressKey('5')" class="cpay-key">5</button>
-                <button type="button" onclick="cpayPressKey('6')" class="cpay-key">6</button>
-
-                <button type="button" onclick="cpayPressKey('1')" class="cpay-key">1</button>
-                <button type="button" onclick="cpayPressKey('2')" class="cpay-key">2</button>
-                <button type="button" onclick="cpayPressKey('3')" class="cpay-key">3</button>
-
-                <button type="button" onclick="cpayClear()" class="cpay-key-action bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 font-black">
-                    C
-                </button>
-                <button type="button" onclick="cpayPressKey('0')" class="cpay-key">0</button>
-                <button type="button" onclick="cpayPressKey('00')" class="cpay-key text-base font-bold">00</button>
-            </div>
-            
-            <!-- Backspace button (full-width) -->
-            <div class="pt-0.5">
-                <button type="button" onclick="cpayBackspace()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 transition-all active:scale-95 cursor-pointer">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v10a2 2 0 01-2 2h-9.172a2 2 0 01-1.414-.586L3 12z" />
-                    </svg>
-                    <span>Effacer (⌫)</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Footer / Confirm Validation & Print -->
-        <div class="p-3 bg-slate-800/90 border-t border-slate-700/80 space-y-1.5 shrink-0">
-            <button type="button" onclick="cpayConfirmAndSubmit()" 
-                    class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-600/30 active:scale-98 transition-all flex items-center justify-center space-x-2 cursor-pointer">
-                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                </svg>
-                <span id="cpay-submit-btn-label">Valider sans acompte</span>
-            </button>
-            <button type="button" onclick="closeCheckoutPaymentModal()" 
-                    class="w-full py-1 text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-700/40 rounded-xl transition-colors text-center cursor-pointer">
-                Annuler / Retour au panier
-            </button>
-        </div>
-    </div>
-</div>
+@include('checkout.partials.payment-modal')
 @endsection
 
 @section('scripts')
@@ -856,8 +512,33 @@
     const allServices = @json($services);
     const allTargets = @json($targets);
     const allSubcategories = @json($subcategories);
+    const servicesById = new Map(allServices.map(s => [Number(s.id), s]));
+    const subcategoriesById = new Map(allSubcategories.map(s => [Number(s.id), s]));
     const editingOrder = @json($editingOrder ?? null);
     const IS_ADMIN = {{ auth()->user()->role === 'admin' ? 'true' : 'false' }};
+    
+    window.checkIfItemIsCarpet = function(itemOrGarment) {
+        if (!itemOrGarment) return false;
+        const name = (itemOrGarment.name || (itemOrGarment.garment_item && itemOrGarment.garment_item.name) || '').toLowerCase();
+        // Exceptions explicites : Descente de lit, Tapis de bain, Tapis de prière sont des articles normaux
+        if (name.includes('lit') || name.includes('bain') || name.includes('prier') || name.includes('prière') || name.includes('decent') || name.includes('descend')) {
+            return false;
+        }
+        if (itemOrGarment.unit_type === 'piece' && !itemOrGarment.is_carpet) {
+            return false;
+        }
+        if (itemOrGarment.garment_item && itemOrGarment.garment_item.unit_type === 'piece' && !itemOrGarment.garment_item.is_carpet) {
+            return false;
+        }
+        return Boolean(
+            itemOrGarment.is_carpet || 
+            itemOrGarment.unit_type === 'm2' || 
+            (itemOrGarment.garment_item && (itemOrGarment.garment_item.is_carpet || itemOrGarment.garment_item.unit_type === 'm2')) ||
+            name.includes('tapis') || 
+            name.includes('m²') ||
+            (itemOrGarment.area !== null && itemOrGarment.area !== undefined && itemOrGarment.area !== '')
+        );
+    };
     
     // Default client object
     const defaultClient = {
@@ -871,25 +552,41 @@
     // App state
     let selectedServiceId = {{ $services->first() ? $services->first()->id : 1 }};
     let selectedTargetId = {{ $targets->first() ? $targets->first()->id : 1 }};
+    let lastNonBlanchisserieTargetId = {{ $targets->first() ? $targets->first()->id : 1 }};
     let selectedSubcategoryId = null;
     let selectedClient = { ...defaultClient };
     let cart = [];
     let pricingMode = 'detail';
+    let nextDetailTicketNumber = @json($nextTicketNumber ?? '000001');
+    let nextWholesaleTicketNumber = @json($nextWholesaleTicketNumber ?? 'GR-0001');
 
     window.setPricingMode = function(mode) {
+        if (!IS_ADMIN && mode !== 'detail') return;
         if (pricingMode === mode) return;
         pricingMode = mode;
 
-        // Toggle UI buttons classes
+        // Toggle UI buttons classes if present
         const btnDetail = document.getElementById('pricing-mode-detail');
         const btnWholesale = document.getElementById('pricing-mode-wholesale');
 
-        if (mode === 'detail') {
-            btnDetail.className = "px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all cursor-pointer bg-indigo-600 text-white shadow shadow-indigo-600/10";
-            btnWholesale.className = "px-3 py-1 rounded-md text-[10px] font-bold uppercase text-slate-400 hover:text-white transition-all cursor-pointer";
-        } else {
-            btnDetail.className = "px-3 py-1 rounded-md text-[10px] font-bold uppercase text-slate-400 hover:text-white transition-all cursor-pointer";
-            btnWholesale.className = "px-3 py-1 rounded-md text-[10px] font-bold uppercase transition-all cursor-pointer bg-indigo-600 text-white shadow shadow-indigo-600/10";
+        if (btnDetail && btnWholesale) {
+            if (mode === 'detail') {
+                btnDetail.className = "px-2.5 py-1 rounded-md text-xs font-black uppercase transition-all cursor-pointer bg-indigo-600 text-white shadow-xs";
+                btnWholesale.className = "px-2.5 py-1 rounded-md text-xs font-black uppercase text-slate-400 hover:text-white transition-all cursor-pointer";
+            } else {
+                btnDetail.className = "px-2.5 py-1 rounded-md text-xs font-black uppercase text-slate-400 hover:text-white transition-all cursor-pointer";
+                btnWholesale.className = "px-2.5 py-1 rounded-md text-xs font-black uppercase transition-all cursor-pointer bg-amber-600 text-white shadow-xs";
+            }
+        }
+
+        // Switch active ticket number to the corresponding counter (Retail vs Wholesale GR-)
+        if (!editingOrder) {
+            const targetTicket = mode === 'wholesale' ? nextWholesaleTicketNumber : nextDetailTicketNumber;
+            const tInput = document.getElementById('ticket-number-input');
+            if (tInput) {
+                tInput.value = targetTicket;
+            }
+            updateCollapsedTicketBadge(targetTicket);
         }
 
         // Re-render the catalog items grid with the new prices
@@ -932,6 +629,7 @@
     let isAddingNewItem = false;
     let pendingItem = null;
     let pendingPrice = 0;
+    let currentOptionsStep = 1;
     let currentOptions = {
         colors: [],
         patterns: [],
@@ -949,6 +647,7 @@
         const mm = String(defaultDate.getMonth() + 1).padStart(2, '0');
         const dd = String(defaultDate.getDate()).padStart(2, '0');
         document.getElementById('delivery-date-input').value = `${yyyy}-${mm}-${dd}`;
+        updateCollapsedDateBadge(`${yyyy}-${mm}-${dd}`);
 
         // Initialize display
         selectService({{ $services->first() ? $services->first()->id : 1 }});
@@ -956,6 +655,9 @@
         
         // Load editing order if present
         if (editingOrder) {
+            if (editingOrder.is_wholesale || (editingOrder.ticket_number && String(editingOrder.ticket_number).toUpperCase().startsWith('GR-'))) {
+                setPricingMode('wholesale');
+            }
             // Populate client
             selectedClient = { ...editingOrder.client };
             
@@ -977,15 +679,14 @@
             
             // Populate ticket number & remarks
             document.getElementById('ticket-number-input').value = editingOrder.ticket_number;
+            updateCollapsedTicketBadge(editingOrder.ticket_number);
             document.getElementById('remarks-input').value = editingOrder.remarks || '';
             
             // Populate cart
             cart = editingOrder.order_items.map(item => {
                 const stdW = item.garment_item && item.garment_item.standard_weight ? parseFloat(item.garment_item.standard_weight) : 1000;
                 const itmWeight = item.weight !== null && item.weight !== undefined ? parseFloat(item.weight) : parseFloat(item.quantity);
-                const isCarpet = (item.garment_item && (item.garment_item.is_carpet || item.garment_item.unit_type === 'm2')) || 
-                                 (item.garment_item && item.garment_item.name && item.garment_item.name.toLowerCase().includes('tapis')) ||
-                                 item.area !== null;
+                const isCarpet = checkIfItemIsCarpet(item.garment_item || item);
                 const piecesPerItem = item.garment_item && item.garment_item.pieces_count ? parseInt(item.garment_item.pieces_count) : 1;
                 return {
                     id: item.garment_item_id,
@@ -1024,8 +725,26 @@
 
     // ================= CATALOG MANAGEMENT =================
 
+    function isBlanchisserieService(id) {
+        const s = allServices.find(srv => srv.id === id);
+        if (!s) return false;
+        const code = (s.code || '').toLowerCase();
+        const name = (s.name || '').toLowerCase();
+        return code === 'blanchisserie' || name.includes('blanchisserie') || id === 2;
+    }
+
+    function getLingeDeMaisonTargetId() {
+        const target = allTargets.find(t => {
+            const name = (t.name || '').toLowerCase();
+            return name.includes('linge de maison') || name.includes('maison');
+        });
+        return target ? target.id : 5;
+    }
+
     window.selectService = function(id) {
+        const wasBlanchisserie = isBlanchisserieService(selectedServiceId);
         selectedServiceId = id;
+        const nowBlanchisserie = isBlanchisserieService(id);
         
         // Update active tab styles
         document.querySelectorAll('.service-tab').forEach(btn => {
@@ -1034,31 +753,18 @@
         const activeBtn = document.getElementById(`service-tab-${id}`);
         if(activeBtn) activeBtn.classList.add('service-tab-active');
 
-        const currentService = allServices.find(s => s.id === id);
-        const targetsBar = document.getElementById('targets-bar');
-        if (targetsBar) targetsBar.classList.remove('hidden');
-
-        // Smart target selection on service change
-        const isBlanchisserie = currentService && (currentService.code === 'blanchisserie' || currentService.name.toLowerCase().includes('blanchisserie'));
-        const isKilo = currentService && (currentService.code === 'au_kilo' || currentService.name.toLowerCase().includes('kilo'));
-
-        const lingeDeMaisonTarget = allTargets.find(t => t.name.toLowerCase().includes('maison') || t.id === 5);
-        const hommeTarget = allTargets.find(t => t.name.toLowerCase() === 'homme' || t.id === 1);
-
-        if (isBlanchisserie && lingeDeMaisonTarget) {
-            // For Blanchisserie, default to Linge de maison
-            selectedTargetId = lingeDeMaisonTarget.id;
-        } else if (isKilo && selectedTargetId === 4 && hommeTarget) {
-            // Cuir (id 4) has no kilo items, default to Homme
-            selectedTargetId = hommeTarget.id;
-        } else if (!selectedTargetId) {
-            selectedTargetId = hommeTarget ? hommeTarget.id : (allTargets[0] ? allTargets[0].id : 1);
-        }
-
-        // Reset subcategory to "Tous" on service change
+        // Reset subcategory on service change
         selectedSubcategoryId = null;
 
-        // Highlight target pills
+        if (nowBlanchisserie) {
+            // En Blanchisserie : forcer automatiquement la cible "Linge de maison"
+            selectedTargetId = getLingeDeMaisonTargetId();
+        } else if (wasBlanchisserie) {
+            // Restaurer la cible précédente hors-blanchisserie
+            selectedTargetId = lastNonBlanchisserieTargetId;
+        }
+
+        // Highlight target pills & auto-select valid target for this service
         updateTargetPillsStyles();
 
         // Render subcategory pills
@@ -1070,16 +776,58 @@
 
     window.selectTarget = function(id) {
         selectedTargetId = id;
+        if (!isBlanchisserieService(selectedServiceId)) {
+            lastNonBlanchisserieTargetId = id;
+        }
         selectedSubcategoryId = null;
         updateTargetPillsStyles();
         renderSubcategoryPills();
         renderCatalog();
     };
 
+    function getItemTargetId(item) {
+        if (item.garment_subcategory_id) {
+            const sub = allSubcategories.find(s => s.id === item.garment_subcategory_id);
+            if (sub && sub.garment_target_id) {
+                return sub.garment_target_id;
+            }
+        }
+        return item.garment_target_id;
+    }
+
     window.updateTargetPillsStyles = function() {
+        const isBlanchisserie = isBlanchisserieService(selectedServiceId);
+        const targetsBar = document.getElementById('targets-bar');
+        const cartBtn = document.getElementById('cart-toggle-header-btn');
+        const subCartSlot = document.getElementById('subcategories-cart-slot');
+        const targetCartSlot = document.getElementById('targets-cart-slot');
+
+        if (isBlanchisserie) {
+            // Dans le service Blanchisserie: masquer complètement la barre des catégories
+            if (targetsBar) {
+                targetsBar.classList.add('hidden');
+            }
+            // Déplacer le bouton Panier dans la barre des sous-catégories
+            if (cartBtn && subCartSlot && !subCartSlot.contains(cartBtn)) {
+                subCartSlot.appendChild(cartBtn);
+            }
+            return;
+        }
+
+        // Pour les autres services : afficher la barre des catégories
+        if (targetsBar) {
+            targetsBar.classList.remove('hidden');
+        }
+        // Replacer le bouton Panier dans la barre des catégories
+        if (cartBtn && targetCartSlot && !targetCartSlot.contains(cartBtn)) {
+            targetCartSlot.appendChild(cartBtn);
+        }
+
         document.querySelectorAll('.target-pill').forEach(btn => {
             btn.classList.remove('target-pill-active', 'bg-slate-800', 'text-white');
+            btn.style.display = '';
         });
+
         const activePill = document.getElementById(`target-pill-${selectedTargetId}`);
         if(activePill) activePill.classList.add('target-pill-active', 'bg-slate-800', 'text-white');
     };
@@ -1089,16 +837,18 @@
         const subBar = document.getElementById('subcategories-bar');
         if (!subBar) return;
 
-        const targetsBar = document.getElementById('targets-bar');
-        if (targetsBar && targetsBar.classList.contains('hidden')) {
-            if (subContainer) subContainer.classList.add('hidden');
-            subBar.innerHTML = '';
-            return;
-        }
+        const isBlanchisserie = isBlanchisserieService(selectedServiceId);
+        const targetIdForSubs = isBlanchisserie ? getLingeDeMaisonTargetId() : selectedTargetId;
 
-        // Filter subcategories for selectedTargetId and sort by sort_order ASC, then name
+        // Filter subcategories for targetIdForSubs and sort by sort_order ASC, then name
         const targetSubs = allSubcategories
-            .filter(sub => sub.garment_target_id === selectedTargetId)
+            .filter(sub => {
+                if (parseInt(sub.garment_target_id) !== parseInt(targetIdForSubs)) return false;
+                return allItems.some(item => {
+                    const itemTargetId = getItemTargetId(item);
+                    return parseInt(itemTargetId) === parseInt(targetIdForSubs) && parseInt(item.garment_subcategory_id) === parseInt(sub.id);
+                });
+            })
             .sort((a, b) => (parseInt(a.sort_order || 0) - parseInt(b.sort_order || 0)) || a.name.localeCompare(b.name));
 
         if (targetSubs.length === 0) {
@@ -1141,31 +891,25 @@
         const grid = document.getElementById('catalog-grid');
         const empty = document.getElementById('catalog-empty');
         if (!grid || !empty) return;
-        grid.innerHTML = '';
 
-        const currentService = allServices.find(s => s.id === selectedServiceId);
+        const currentService = servicesById.get(Number(selectedServiceId));
         const isKiloService = currentService && (currentService.code === 'au_kilo' || currentService.name.toLowerCase().includes('kilo') || selectedServiceId === 4);
-        const serviceHasUniformPrice = isKiloService && currentService && currentService.price !== null && currentService.price !== undefined && currentService.price !== '';
 
-        // Filter items safely
+        const isBlanchisserie = isBlanchisserieService(selectedServiceId);
+        const effectiveTargetId = isBlanchisserie ? getLingeDeMaisonTargetId() : selectedTargetId;
+
+        // Filter items by target and subcategory
         const filtered = allItems.filter(item => {
-            const prices = item.service_prices || item.servicePrices || [];
-            // Must have a service price for the selected service OR service has a uniform price
-            const hasPrice = serviceHasUniformPrice || prices.some(sp => sp.service_id === selectedServiceId);
-            if (!hasPrice) return false;
-
-            // Filter strictly by target (category)
-            if (item.garment_target_id !== selectedTargetId) return false;
-
-            // Filter by subcategory (if a specific subcategory is selected, not "Tous")
-            if (selectedSubcategoryId !== null && item.garment_subcategory_id !== selectedSubcategoryId) {
+            const itemTargetId = getItemTargetId(item);
+            if (parseInt(itemTargetId) !== parseInt(effectiveTargetId)) return false;
+            if (selectedSubcategoryId !== null && parseInt(item.garment_subcategory_id) !== parseInt(selectedSubcategoryId)) {
                 return false;
             }
-
             return true;
         });
 
         if (filtered.length === 0) {
+            grid.replaceChildren();
             grid.classList.add('hidden');
             empty.classList.remove('hidden');
             return;
@@ -1174,54 +918,66 @@
         grid.classList.remove('hidden');
         empty.classList.add('hidden');
 
+        const fragment = document.createDocumentFragment();
+        const isWholesale = pricingMode === 'wholesale';
+
         filtered.forEach(item => {
             const prices = item.service_prices || item.servicePrices || [];
-            const priceObj = prices.find(sp => sp.service_id === selectedServiceId);
+            const priceObj = prices.find(sp => sp.service_id === selectedServiceId) || (prices.length > 0 ? prices[0] : null);
             let price = 0;
 
             if (isKiloService && currentService && currentService.price !== null && currentService.price !== undefined && currentService.price !== '') {
-                if (pricingMode === 'wholesale' && currentService.wholesale_price !== null && currentService.wholesale_price !== undefined && currentService.wholesale_price !== '') {
+                if (isWholesale && currentService.wholesale_price !== null && currentService.wholesale_price !== undefined && currentService.wholesale_price !== '') {
                     price = parseFloat(currentService.wholesale_price);
                 } else {
                     price = parseFloat(currentService.price);
                 }
             } else if (priceObj) {
-                if (pricingMode === 'wholesale' && priceObj.wholesale_price !== null && priceObj.wholesale_price !== undefined && priceObj.wholesale_price !== '') {
+                if (isWholesale && priceObj.wholesale_price !== null && priceObj.wholesale_price !== undefined && priceObj.wholesale_price !== '') {
                     price = parseFloat(priceObj.wholesale_price);
                 } else {
                     price = parseFloat(priceObj.price);
                 }
             }
 
-            const isCarpet = (item.is_carpet) || (item.unit_type === 'm2') || 
-                             (item.name && (item.name.toLowerCase().includes('tapis') || item.name.toLowerCase().includes('m²')));
+            const isCarpet = checkIfItemIsCarpet(item);
 
             const card = document.createElement('button');
-            if (isKiloService) {
-                card.onclick = () => selectKiloItem(item, price);
-            } else {
-                card.onclick = () => openOptionsModal(item, price);
-            }
+            card.onclick = isKiloService ? () => selectKiloItem(item, price) : () => openOptionsModal(item, price);
+            card.className = "group relative bg-slate-800 hover:bg-slate-750 active:scale-95 border border-slate-700/70 hover:border-indigo-500/50 p-2.5 rounded-2xl text-left flex flex-col justify-between transition-all duration-150 shadow-md cursor-pointer overflow-hidden";
+
+            const imgContainer = document.createElement('div');
+            imgContainer.className = "w-full h-24 bg-white rounded-xl flex items-center justify-center p-1.5 overflow-hidden shadow-xs border border-slate-200/20 group-hover:scale-[1.02] transition-transform";
 
             if (item.image_path) {
                 const imageSrc = encodeURI(item.image_path.startsWith('/') ? item.image_path : '/' + item.image_path);
-                card.className = "relative border border-slate-700/60 p-3.5 rounded-2xl text-left flex flex-col justify-between h-32 active:scale-95 hover:border-slate-500 transition-all duration-150 shadow-md cursor-pointer overflow-hidden bg-cover bg-center";
-                card.style.backgroundImage = `linear-gradient(to bottom, rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.85)), url('${imageSrc}')`;
+                const img = document.createElement('img');
+                img.src = imageSrc;
+                img.alt = item.name;
+                img.className = "w-full h-full object-contain filter drop-shadow-xs";
+                img.loading = "lazy";
+                img.decoding = "async";
+                img.onerror = function() {
+                    this.parentElement.innerHTML = '<span class="text-3xl filter drop-shadow-sm">👕</span>';
+                };
+                imgContainer.appendChild(img);
             } else {
-                card.className = "bg-slate-800 border border-slate-700/60 p-3.5 rounded-2xl text-left flex flex-col justify-between h-32 active:scale-95 hover:border-slate-500 hover:bg-slate-800/80 transition-all duration-150 shadow-md cursor-pointer";
+                imgContainer.innerHTML = '<span class="text-3xl filter drop-shadow-sm">👕</span>';
             }
+            card.appendChild(imgContainer);
 
-            // Item Name
+            const infoContainer = document.createElement('div');
+            infoContainer.className = "mt-2 w-full flex flex-col flex-1 justify-between";
+
             const title = document.createElement('h3');
-            title.className = "text-xs font-bold text-slate-100 leading-snug line-clamp-2 uppercase font-display z-10";
+            title.className = "text-xs font-bold text-slate-100 group-hover:text-indigo-300 leading-snug line-clamp-2 uppercase font-display";
             title.textContent = item.name;
-            card.appendChild(title);
+            infoContainer.appendChild(title);
 
-            // Weight badge if Kilo Service
             if (isKiloService) {
                 const stdG = item.standard_weight ? parseFloat(item.standard_weight) : null;
                 const weightBadge = document.createElement('div');
-                weightBadge.className = "z-10 mt-1 flex flex-col gap-0.5";
+                weightBadge.className = "mt-1 flex flex-col gap-0.5";
                 if (stdG) {
                     const estItemPrice = Math.round((stdG / 1000) * price);
                     weightBadge.innerHTML = `
@@ -1233,24 +989,28 @@
                 } else {
                     weightBadge.innerHTML = `<span class="text-[9px] font-bold text-slate-400 bg-slate-700/50 border border-slate-600/50 px-1.5 py-0.5 rounded-full inline-flex items-center space-x-1"><span>⚖️</span><span>Au Kilo</span></span>`;
                 }
-                card.appendChild(weightBadge);
+                infoContainer.appendChild(weightBadge);
             } else if (isCarpet) {
                 const carpetBadge = document.createElement('div');
-                carpetBadge.className = "z-10 mt-1 flex flex-col gap-0.5";
+                carpetBadge.className = "mt-1 flex flex-col gap-0.5";
                 carpetBadge.innerHTML = `
                     <span class="text-[9px] font-bold text-amber-300 bg-amber-500/20 border border-amber-500/30 px-1.5 py-0.5 rounded-full inline-flex items-center space-x-1">
                         <span>📏</span><span>Métrage atelier</span>
                     </span>
                 `;
-                card.appendChild(carpetBadge);
+                infoContainer.appendChild(carpetBadge);
             }
 
-            // Price badge
             const priceBadge = document.createElement('div');
-            priceBadge.className = "text-right mt-auto z-10";
+            priceBadge.className = "mt-2 pt-1 border-t border-slate-700/50 flex items-center justify-between";
             
+            const priceLabel = document.createElement('span');
+            priceLabel.className = "text-[9px] font-bold text-slate-400 uppercase";
+            priceLabel.textContent = "Tarif";
+            priceBadge.appendChild(priceLabel);
+
             const priceText = document.createElement('span');
-            priceText.className = "text-sm font-black font-display text-indigo-400";
+            priceText.className = "text-xs font-black font-display text-indigo-400";
             if (isKiloService) {
                 priceText.textContent = `${price.toFixed(0)} DA/kg`;
             } else if (isCarpet) {
@@ -1260,9 +1020,13 @@
             }
 
             priceBadge.appendChild(priceText);
-            card.appendChild(priceBadge);
-            grid.appendChild(card);
+            infoContainer.appendChild(priceBadge);
+            card.appendChild(infoContainer);
+
+            fragment.appendChild(card);
         });
+
+        grid.replaceChildren(fragment);
     }
 
     // ================= CARPET SERVICE QUICK SELECT =================
@@ -1312,10 +1076,22 @@
 
         renderCart();
         updateCartCalculations();
-        closePaymentView();
+        scrollCartToBottom();
     };
 
     // ================= CART LOGIC =================
+
+    function scrollCartToBottom() {
+        const container = document.getElementById('cart-items-container');
+        if (container) {
+            setTimeout(() => {
+                container.scrollTo({
+                    top: container.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 60);
+        }
+    }
 
     function addToCart(item, price) {
         const currentService = allServices.find(s => s.id === selectedServiceId);
@@ -1340,6 +1116,7 @@
         renderCart();
         updateCartCalculations();
         closePaymentView();
+        scrollCartToBottom();
     }
 
     function renderCart() {
@@ -1657,7 +1434,6 @@
         cart.splice(index, 1);
         renderCart();
         updateCartCalculations();
-        closePaymentView();
     }
 
     function toggleExpressMode() {
@@ -1695,6 +1471,10 @@
         const totalArticlesBadge = document.getElementById('cart-total-articles-count');
         if (totalArticlesBadge) {
             totalArticlesBadge.textContent = `${totalArticlesCount} ${totalArticlesCount > 1 ? 'articles' : 'article'}`;
+        }
+        const middleBadge = document.getElementById('cart-middle-count-badge');
+        if (middleBadge) {
+            middleBadge.textContent = totalArticlesCount;
         }
 
         // Update Kilo Weight Badges
@@ -1814,7 +1594,7 @@
     }
 
     // ================= DYNAMIC CART PANEL (COLLAPSE / EXPAND) =================
-    let isCartCollapsed = localStorage.getItem('cart_collapsed') === 'true';
+    let isCartCollapsed = localStorage.getItem('cart_collapsed') !== 'false';
 
     window.toggleCartPanel = function(event = null) {
         if (event) {
@@ -1853,6 +1633,7 @@
             panel.classList.remove('w-96');
             panel.classList.add('w-14');
             expandedContent.classList.add('hidden');
+            expandedContent.classList.remove('flex');
             collapsedRail.classList.remove('hidden');
             collapsedRail.classList.add('flex');
 
@@ -1865,6 +1646,7 @@
             collapsedRail.classList.add('hidden');
             collapsedRail.classList.remove('flex');
             expandedContent.classList.remove('hidden');
+            expandedContent.classList.add('flex');
 
             if (headerArrow) headerArrow.textContent = '▶';
             if (headerBtn) headerBtn.setAttribute('title', 'Réduire le panier sur le côté (F4)');
@@ -1886,34 +1668,195 @@
         }
     });
 
+    let isMiddleSectionCollapsed = false;
+    window.toggleCartItemsMiddleSection = function() {
+        isMiddleSectionCollapsed = !isMiddleSectionCollapsed;
+        const container = document.getElementById('cart-items-container');
+        const label = document.getElementById('middle-section-toggle-label');
+        const icon = document.getElementById('middle-section-toggle-icon');
+        
+        if (!container) return;
+
+        if (isMiddleSectionCollapsed) {
+            container.style.display = 'none';
+            if (label) label.textContent = "Déplier la liste";
+            if (icon) icon.textContent = "▼";
+        } else {
+            container.style.display = '';
+            if (label) label.textContent = "Réduire la liste";
+            if (icon) icon.textContent = "▲";
+        }
+    };
+
+    window.togglePaymentDetailsView = function() {
+        const modal = document.getElementById('billing-expanded-view');
+        if (modal && modal.classList.contains('hidden')) {
+            openPaymentView();
+        } else {
+            closePaymentView();
+        }
+    };
+
     window.openPaymentView = function() {
         updateCartCalculations();
-        document.getElementById('billing-collapsed-view').classList.add('hidden');
-        document.getElementById('billing-expanded-view').classList.remove('hidden');
+        const modal = document.getElementById('billing-expanded-view');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
     };
 
     window.closePaymentView = function() {
-        document.getElementById('billing-expanded-view').classList.add('hidden');
-        document.getElementById('billing-collapsed-view').classList.remove('hidden');
+        const modal = document.getElementById('billing-expanded-view');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+        updateCartCalculations();
     };
 
-    // ================= CLIENT SELECTION & SEARCH =================
+    window.updateCollapsedTicketBadge = function(val) {
+        const badge = document.getElementById('collapsed-ticket-number-badge');
+        if (badge) {
+            badge.textContent = val && val.trim() !== '' ? val.trim() : 'Auto';
+        }
+    };
 
-    window.openClientSelectionModal = function() {
-        document.getElementById('client-search-input').value = '';
-        document.getElementById('client-select-results').innerHTML = '';
-        document.getElementById('client-select-results').classList.add('hidden');
+    window.incrementNextTicketNumber = function(confirmedTicketNumber = null) {
+        const tInput = document.getElementById('ticket-number-input');
+        const sourceVal = confirmedTicketNumber ? String(confirmedTicketNumber).trim() : (tInput ? tInput.value.trim() : '');
+
+        const grMatch = sourceVal.match(/^GR-(\d+)$/i);
+        if (grMatch) {
+            nextWholesaleTicketNumber = 'GR-' + String(parseInt(grMatch[1], 10) + 1).padStart(4, '0');
+        } else if (sourceVal && /^\d+$/.test(sourceVal)) {
+            nextDetailTicketNumber = String(parseInt(sourceVal, 10) + 1).padStart(6, '0');
+        }
+
+        const nextVal = pricingMode === 'wholesale' ? nextWholesaleTicketNumber : nextDetailTicketNumber;
+        if (tInput) {
+            tInput.value = nextVal;
+        }
+        updateCollapsedTicketBadge(nextVal);
+    };
+
+    window.updateCollapsedDateBadge = function(val) {
+        const badge = document.getElementById('collapsed-delivery-date-badge');
+        if (badge && val) {
+            const parts = val.split('-');
+            if (parts.length === 3) {
+                badge.textContent = `${parts[2]}/${parts[1]}`;
+            } else {
+                badge.textContent = val;
+            }
+        }
+    };
+
+    // ================= CLIENT SELECTION & SEARCH (ÉTAPE 1 DU PROCESSUS DE COMMANDE) =================
+    let isCheckoutFlow = false;
+
+    window.startCheckoutValidationFlow = function() {
+        if (!cart || cart.length === 0) {
+            showAppAlert("Le panier est vide. Veuillez ajouter des articles avant de valider la commande.", "error", "Panier Vide");
+            return;
+        }
+        isCheckoutFlow = true;
+        openClientSelectionModal(true);
+    };
+
+    window.openClientSelectionModal = function(fromCheckout = false) {
+        isCheckoutFlow = !!fromCheckout;
+
+        const modalTitle = document.getElementById('client-modal-title');
+        const stepBadge = document.getElementById('client-modal-step-badge');
+        const subTitle = document.getElementById('client-modal-subtitle');
+        const currentName = document.getElementById('client-modal-current-name');
+        const currentMeta = document.getElementById('client-modal-current-meta');
+        const currentBtnText = document.getElementById('client-modal-current-btn-text');
+
+        const isGuest = !selectedClient || !selectedClient.id || selectedClient.id === defaultClient.id;
+
+        if (stepBadge) {
+            if (isCheckoutFlow) {
+                stepBadge.classList.remove('hidden');
+                stepBadge.textContent = "Étape 1/2";
+            } else {
+                stepBadge.classList.add('hidden');
+            }
+        }
+
+        if (modalTitle) {
+            modalTitle.textContent = isCheckoutFlow ? "Choix du Client" : "Associer un Client";
+        }
+
+        if (subTitle) {
+            subTitle.textContent = isCheckoutFlow 
+                ? "Étape 1 sur 2 : Associez le client avant de procéder au règlement"
+                : "Sélectionnez le client pour ce panier";
+        }
+
+        if (currentName) {
+            currentName.textContent = selectedClient ? selectedClient.name : 'Client Passage';
+        }
+
+        if (currentMeta) {
+            if (selectedClient && selectedClient.phone) {
+                currentMeta.textContent = `Tél: ${selectedClient.phone} | Remise: ${selectedClient.discount_percent || 0}%`;
+            } else {
+                currentMeta.textContent = isGuest ? "Client comptoir sans fiche" : `Remise: ${selectedClient?.discount_percent || 0}%`;
+            }
+        }
+
+        if (currentBtnText) {
+            currentBtnText.textContent = isCheckoutFlow ? "Continuer vers le règlement ➜" : "Conserver & Fermer";
+        }
+
+        const searchInput = document.getElementById('client-search-input');
+        if (searchInput) searchInput.value = '';
+
+        const resultsBox = document.getElementById('client-select-results');
+        if (resultsBox) {
+            resultsBox.innerHTML = '';
+            resultsBox.classList.add('hidden');
+        }
         
         const emptyNotice = document.getElementById('client-select-empty');
-        emptyNotice.classList.remove('hidden');
-        emptyNotice.textContent = "Saisissez au moins 2 caractères pour rechercher un client.";
+        if (emptyNotice) {
+            emptyNotice.classList.remove('hidden');
+            emptyNotice.textContent = "Saisissez au moins 2 caractères pour rechercher parmi vos clients.";
+        }
 
         document.getElementById('client-select-modal').classList.remove('hidden');
-        document.getElementById('client-search-input').focus();
+        setTimeout(() => {
+            if (searchInput) searchInput.focus();
+        }, 80);
     };
 
     window.closeClientSelectionModal = function() {
         document.getElementById('client-select-modal').classList.add('hidden');
+    };
+
+    window.confirmCurrentClientAndProceed = function() {
+        closeClientSelectionModal();
+        if (isCheckoutFlow) {
+            openCheckoutPaymentModal();
+        }
+    };
+
+    window.selectGuestAndProceed = function() {
+        clearSelectedClient();
+        closeClientSelectionModal();
+        if (isCheckoutFlow) {
+            openCheckoutPaymentModal();
+        }
+    };
+
+    window.changeClientFromPaymentModal = function() {
+        const modal = document.getElementById('checkout-payment-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.style.setProperty('display', 'none', 'important');
+        }
+        isCheckoutFlow = true;
+        openClientSelectionModal(true);
     };
 
     window.triggerNewClientFromSelect = function() {
@@ -1921,58 +1864,90 @@
         openNewClientModal();
     };
 
+    let clientSearchTimer = null;
+    let clientSearchAbortController = null;
+
     function searchClients(term) {
         const resultsBox = document.getElementById('client-select-results');
         const emptyNotice = document.getElementById('client-select-empty');
+
+        if (clientSearchTimer) {
+            clearTimeout(clientSearchTimer);
+        }
+        if (clientSearchAbortController) {
+            clientSearchAbortController.abort();
+            clientSearchAbortController = null;
+        }
         
-        if (term.trim().length < 2) {
+        const cleanTerm = term.trim();
+        if (cleanTerm.length < 2) {
             resultsBox.innerHTML = '';
             resultsBox.classList.add('hidden');
             emptyNotice.classList.remove('hidden');
-            emptyNotice.textContent = "Saisissez au moins 2 caractères pour rechercher un client.";
+            emptyNotice.textContent = "Saisissez au moins 2 caractères pour rechercher parmi vos clients.";
             return;
         }
 
-        fetch(`/api/clients/search?q=${encodeURIComponent(term)}`)
-            .then(res => res.json())
-            .then(clients => {
-                resultsBox.innerHTML = '';
-                if (clients.length === 0) {
-                    resultsBox.classList.add('hidden');
-                    emptyNotice.classList.remove('hidden');
-                    emptyNotice.textContent = "Aucun client trouvé pour ce terme.";
-                    return;
-                }
+        clientSearchTimer = setTimeout(() => {
+            clientSearchAbortController = new AbortController();
+            fetch(`/api/clients/search?q=${encodeURIComponent(cleanTerm)}`, { signal: clientSearchAbortController.signal })
+                .then(res => res.json())
+                .then(clients => {
+                    if (clients.length === 0) {
+                        resultsBox.replaceChildren();
+                        resultsBox.classList.add('hidden');
+                        emptyNotice.classList.remove('hidden');
+                        emptyNotice.textContent = "Aucun client trouvé pour ce terme.";
+                        return;
+                    }
 
-                emptyNotice.classList.add('hidden');
-                clients.forEach(client => {
-                    const row = document.createElement('button');
-                    row.type = "button";
-                    row.className = "w-full text-left px-4 py-3 hover:bg-slate-800 flex flex-col text-xs border-b border-slate-700/50 cursor-pointer transition-colors";
-                    row.onclick = (e) => {
-                        e.preventDefault();
-                        selectClient(client);
-                    };
+                    emptyNotice.classList.add('hidden');
+                    const fragment = document.createDocumentFragment();
+                    clients.forEach(client => {
+                        const row = document.createElement('button');
+                        row.type = "button";
+                        row.className = "w-full text-left px-4 py-2.5 hover:bg-slate-800/90 flex items-center justify-between text-xs border-b border-slate-800/60 cursor-pointer transition-colors group";
+                        row.onclick = (e) => {
+                            e.preventDefault();
+                            selectClient(client);
+                        };
 
-                    const nameText = document.createElement('span');
-                    nameText.className = "font-bold text-slate-200 text-sm";
-                    nameText.textContent = client.name;
+                        const left = document.createElement('div');
+                        left.className = "min-w-0";
 
-                    const meta = document.createElement('span');
-                    meta.className = "text-[11px] text-slate-400 mt-1";
-                    meta.textContent = `Code: ${client.code} | Tél: ${client.phone || '-'} | Remise: ${client.discount_percent}%`;
+                        const nameText = document.createElement('span');
+                        nameText.className = "font-bold text-slate-200 text-xs sm:text-sm group-hover:text-indigo-300 block truncate";
+                        nameText.textContent = client.name;
 
-                    row.appendChild(nameText);
-                    row.appendChild(meta);
-                    resultsBox.appendChild(row);
+                        const meta = document.createElement('span');
+                        meta.className = "text-[11px] text-slate-400 block truncate";
+                        meta.textContent = `Code: ${client.code || '-'} | Tél: ${client.phone || '-'} | Remise: ${client.discount_percent || 0}%`;
+
+                        left.appendChild(nameText);
+                        left.appendChild(meta);
+
+                        const right = document.createElement('div');
+                        right.className = "shrink-0 pl-2 text-indigo-400 group-hover:translate-x-0.5 transition-transform text-xs font-bold";
+                        right.textContent = "Choisir ➜";
+
+                        row.appendChild(left);
+                        row.appendChild(right);
+                        fragment.appendChild(row);
+                    });
+                    resultsBox.replaceChildren(fragment);
+                    resultsBox.classList.remove('hidden');
+                })
+                .catch(err => {
+                    if (err.name !== 'AbortError') {
+                        console.error(err);
+                    }
                 });
-                resultsBox.classList.remove('hidden');
-            });
+        }, 150);
     }
 
     let isDiscountManuallyEdited = false;
 
-    function selectClient(client) {
+    function selectClient(client, autoProceed = true) {
         selectedClient = { ...client };
         isDiscountManuallyEdited = false;
         
@@ -1982,7 +1957,15 @@
         } else {
             document.getElementById('discount-type-select').value = 'fixed';
             let totalBrut = 0;
-            cart.forEach(item => { totalBrut += item.unit_price * item.quantity; });
+            cart.forEach(item => {
+                if (item.is_carpet && !item.is_measured) {
+                    // Not measured
+                } else if (item.is_carpet && item.is_measured) {
+                    totalBrut += item.unit_price * item.area;
+                } else {
+                    totalBrut += item.unit_price * item.quantity;
+                }
+            });
             if (document.getElementById('express-toggle-input')?.checked) { totalBrut *= 2; }
             document.getElementById('discount-percent-input').value = Math.round((totalBrut * client.discount_percent) / 100);
         }
@@ -1990,6 +1973,10 @@
         renderSelectedClient();
         updateCartCalculations();
         closeClientSelectionModal();
+
+        if (isCheckoutFlow && autoProceed) {
+            openCheckoutPaymentModal();
+        }
     }
 
     function clearSelectedClient() {
@@ -2035,26 +2022,291 @@
         }
     }
 
-    // ================= CUSTOM OPTIONS MODAL =================
+    // ================= CUSTOM OPTIONS MODAL (STEP-BY-STEP WIZARD) =================
 
     function updateOptionBadgeState(btn, isActive) {
         const isColor = btn.getAttribute('data-color-btn') === 'true';
-        
-        if (isColor) {
+        const optType = btn.getAttribute('data-option-type') || (isColor ? 'colors' : 'other');
+        const checkIcon = btn.querySelector('.badge-check');
+
+        if (checkIcon) {
             if (isActive) {
-                btn.classList.add('ring-4', 'ring-white', 'scale-105', 'shadow-lg', 'shadow-black/60');
-                btn.style.borderColor = '#ffffff';
+                checkIcon.classList.remove('hidden');
+                checkIcon.classList.add('inline-flex');
             } else {
-                btn.classList.remove('ring-4', 'ring-white', 'scale-105', 'shadow-lg', 'shadow-black/60');
-                btn.style.borderColor = btn.getAttribute('data-border') || '#334155';
+                checkIcon.classList.add('hidden');
+                checkIcon.classList.remove('inline-flex');
+            }
+        }
+        
+        if (isActive) {
+            btn.classList.add('ring-2', 'scale-[1.02]', 'shadow-lg');
+            if (optType === 'defects') {
+                btn.classList.add('ring-rose-500', 'border-rose-500', 'bg-slate-800');
+                btn.classList.remove('border-slate-700/80', 'bg-slate-850');
+            } else if (optType === 'stains') {
+                btn.classList.add('ring-amber-500', 'border-amber-500', 'bg-slate-800');
+                btn.classList.remove('border-slate-700/80', 'bg-slate-850');
+            } else if (optType === 'colors') {
+                btn.classList.add('ring-emerald-400', 'border-emerald-400', 'bg-slate-800');
+                btn.classList.remove('border-slate-700/80', 'bg-slate-850');
+            } else {
+                // patterns
+                btn.classList.add('ring-indigo-500', 'border-indigo-500', 'bg-slate-800');
+                btn.classList.remove('border-slate-700/80', 'bg-slate-850');
             }
         } else {
-            if (isActive) {
-                btn.classList.remove('bg-slate-900', 'text-slate-300', 'border-slate-700');
-                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-500');
+            btn.classList.remove('ring-2', 'ring-rose-500', 'ring-amber-500', 'ring-emerald-400', 'ring-indigo-500', 
+                               'border-rose-500', 'border-amber-500', 'border-emerald-400', 'border-indigo-500', 
+                               'scale-[1.02]', 'shadow-lg', 'bg-slate-800');
+            btn.classList.add('border-slate-700/80', 'bg-slate-850');
+        }
+    }
+
+    function goToOptionsStep(step) {
+        if (step < 1) step = 1;
+        if (step > 5) step = 5;
+        currentOptionsStep = step;
+
+        // 1. Toggle visibility of panes
+        for (let i = 1; i <= 5; i++) {
+            const pane = document.getElementById(`opt-step-${i}`);
+            if (pane) {
+                if (i === step) {
+                    pane.classList.remove('hidden');
+                } else {
+                    pane.classList.add('hidden');
+                }
+            }
+        }
+
+        // 2. Update Header Tag
+        const tag = document.getElementById('opt-step-indicator-tag');
+        if (tag) {
+            tag.textContent = `Étape ${step}/5`;
+        }
+
+        // 3. Update Stepper Tabs Styling
+        for (let i = 1; i <= 5; i++) {
+            const tab = document.getElementById(`opt-step-btn-${i}`);
+            if (!tab) continue;
+
+            const numBadge = tab.querySelector('.step-num');
+
+            let hasSelection = false;
+            if (i === 1 && currentOptions.colors.length > 0) hasSelection = true;
+            if (i === 2 && currentOptions.patterns.length > 0) hasSelection = true;
+            if (i === 3 && currentOptions.defects.length > 0) hasSelection = true;
+            if (i === 4 && (currentOptions.stains.length > 0 || (document.getElementById('modal-notes-input') && document.getElementById('modal-notes-input').value.trim() !== ''))) hasSelection = true;
+
+            if (i === step) {
+                // Active Step
+                tab.className = 'opt-step-tab flex-1 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all';
+                if (numBadge) {
+                    numBadge.className = 'step-num w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black bg-white text-indigo-700';
+                    numBadge.textContent = i;
+                }
+            } else if (hasSelection) {
+                // Completed with selections
+                tab.className = 'opt-step-tab flex-1 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 text-emerald-300 border border-emerald-600/40 hover:bg-emerald-900/60 transition-all';
+                if (numBadge) {
+                    numBadge.className = 'step-num w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-emerald-500 text-white';
+                    numBadge.innerHTML = '✓';
+                }
             } else {
-                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-500');
-                btn.classList.add('bg-slate-900', 'text-slate-300', 'border-slate-700');
+                // Inactive default
+                tab.className = 'opt-step-tab flex-1 flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg text-xs font-semibold bg-slate-900/60 text-slate-400 border border-slate-700/50 hover:bg-slate-800 hover:text-slate-200 transition-all';
+                if (numBadge) {
+                    numBadge.className = 'step-num w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-slate-700 text-slate-300';
+                    numBadge.textContent = i;
+                }
+            }
+        }
+
+        // 4. Update Footer Buttons
+        const prevIcon = document.getElementById('opt-btn-prev-icon');
+        const prevText = document.getElementById('opt-btn-prev-text');
+        const nextIcon = document.getElementById('opt-btn-next-icon');
+        const nextText = document.getElementById('opt-btn-next-text');
+        const nextBtn = document.getElementById('opt-btn-next');
+        const quickAddBtn = document.getElementById('opt-btn-quick-add');
+        const quickText = document.getElementById('opt-btn-quick-text');
+
+        if (quickText) {
+            quickText.textContent = isAddingNewItem ? 'Ajouter directement' : 'Enregistrer direct';
+        }
+
+        if (step === 1) {
+            if (prevIcon) prevIcon.textContent = '✕';
+            if (prevText) prevText.textContent = 'Annuler';
+            if (quickAddBtn) quickAddBtn.classList.remove('hidden');
+            if (nextIcon) nextIcon.textContent = '➔';
+            if (nextText) nextText.textContent = 'Suivant : Motifs';
+            if (nextBtn) {
+                nextBtn.className = 'px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30 cursor-pointer';
+            }
+        } else if (step === 2) {
+            if (prevIcon) prevIcon.textContent = '⬅';
+            if (prevText) prevText.textContent = 'Couleurs';
+            if (quickAddBtn) quickAddBtn.classList.remove('hidden');
+            if (nextIcon) nextIcon.textContent = '➔';
+            if (nextText) nextText.textContent = 'Suivant : Défauts';
+            if (nextBtn) {
+                nextBtn.className = 'px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30 cursor-pointer';
+            }
+        } else if (step === 3) {
+            if (prevIcon) prevIcon.textContent = '⬅';
+            if (prevText) prevText.textContent = 'Motifs';
+            if (quickAddBtn) quickAddBtn.classList.remove('hidden');
+            if (nextIcon) nextIcon.textContent = '➔';
+            if (nextText) nextText.textContent = 'Suivant : Taches';
+            if (nextBtn) {
+                nextBtn.className = 'px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30 cursor-pointer';
+            }
+        } else if (step === 4) {
+            if (prevIcon) prevIcon.textContent = '⬅';
+            if (prevText) prevText.textContent = 'Défauts';
+            if (quickAddBtn) quickAddBtn.classList.remove('hidden');
+            if (nextIcon) nextIcon.textContent = '➔';
+            if (nextText) nextText.textContent = 'Récapitulatif';
+            if (nextBtn) {
+                nextBtn.className = 'px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30 cursor-pointer';
+            }
+        } else if (step === 5) {
+            if (prevIcon) prevIcon.textContent = '⬅';
+            if (prevText) prevText.textContent = 'Taches & Notes';
+            if (quickAddBtn) quickAddBtn.classList.add('hidden');
+            if (nextIcon) nextIcon.textContent = '✓';
+            if (nextText) nextText.textContent = isAddingNewItem ? 'Valider & Ajouter au Panier' : 'Enregistrer les modifications';
+            if (nextBtn) {
+                nextBtn.className = 'px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 cursor-pointer';
+            }
+
+            // Render Step 5 Summary
+            updateOptionsSummary();
+        }
+
+        // Update counters
+        updateOptionsCounters();
+    }
+
+    function handleOptionsPrev() {
+        if (currentOptionsStep === 1) {
+            closeOptionsModal();
+        } else {
+            goToOptionsStep(currentOptionsStep - 1);
+        }
+    }
+
+    function handleOptionsNext() {
+        if (currentOptionsStep < 5) {
+            goToOptionsStep(currentOptionsStep + 1);
+        } else {
+            saveItemOptions();
+        }
+    }
+
+    function updateOptionsCounters() {
+        const c1 = document.getElementById('opt-step-1-counter');
+        if (c1) {
+            const count = currentOptions.colors.length;
+            c1.textContent = count > 0 ? `${count} choisie(s)` : '0 choisie';
+            c1.className = count > 0 
+                ? 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 border border-indigo-400/30' 
+                : 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-700 text-slate-300';
+        }
+
+        const c2 = document.getElementById('opt-step-2-counter');
+        if (c2) {
+            const count = currentOptions.patterns.length;
+            c2.textContent = count > 0 ? `${count} choisi(s)` : '0 choisi';
+            c2.className = count > 0 
+                ? 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 border border-indigo-400/30' 
+                : 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-700 text-slate-300';
+        }
+
+        const c3 = document.getElementById('opt-step-3-counter');
+        if (c3) {
+            const count = currentOptions.defects.length;
+            c3.textContent = count > 0 ? `${count} défaut(s)` : '0 défaut';
+            c3.className = count > 0 
+                ? 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-rose-500/30 text-rose-200 border border-rose-400/30' 
+                : 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-700 text-slate-300';
+        }
+
+        const c4 = document.getElementById('opt-step-4-counter');
+        if (c4) {
+            const count = currentOptions.stains.length;
+            c4.textContent = count > 0 ? `${count} tache(s)` : '0 tache';
+            c4.className = count > 0 
+                ? 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-500/30 text-amber-200 border border-amber-400/30' 
+                : 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-700 text-slate-300';
+        }
+    }
+
+    function updateOptionsSummary() {
+        // 1. Couleurs
+        const colorsList = document.getElementById('recap-colors-list');
+        if (colorsList) {
+            if (currentOptions.colors.length === 0) {
+                colorsList.innerHTML = '<span class="text-xs text-slate-500 italic">Aucune couleur spécifiée</span>';
+            } else {
+                colorsList.innerHTML = currentOptions.colors.map(col => {
+                    const btn = Array.from(document.querySelectorAll('#modal-colors-container button')).find(b => (b.getAttribute('data-option-value') || b.querySelector('.badge-text')?.textContent || b.textContent).trim() === col);
+                    const bg = btn ? btn.getAttribute('data-bg') : '#334155';
+                    const text = btn ? btn.getAttribute('data-text') : '#ffffff';
+                    const border = btn ? btn.getAttribute('data-border') : '#64748b';
+                    return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border shadow-xs" style="background-color: ${bg}; color: ${text}; border-color: ${border}">${col}</span>`;
+                }).join('');
+            }
+        }
+
+        // 2. Motifs
+        const patternsList = document.getElementById('recap-patterns-list');
+        if (patternsList) {
+            if (currentOptions.patterns.length === 0) {
+                patternsList.innerHTML = '<span class="text-xs text-slate-500 italic">Uni / Aucun motif</span>';
+            } else {
+                patternsList.innerHTML = currentOptions.patterns.map(pat => {
+                    return `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-slate-800 text-indigo-300 border border-indigo-500/40">${pat}</span>`;
+                }).join('');
+            }
+        }
+
+        // 3. Défauts
+        const defectsList = document.getElementById('recap-defects-list');
+        if (defectsList) {
+            if (currentOptions.defects.length === 0) {
+                defectsList.innerHTML = '<span class="text-xs text-emerald-400 font-medium flex items-center gap-1">✓ Aucun défaut signalé</span>';
+            } else {
+                defectsList.innerHTML = currentOptions.defects.map(d => {
+                    return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-rose-950/80 text-rose-300 border border-rose-600/40">⚠️ ${d}</span>`;
+                }).join('');
+            }
+        }
+
+        // 4. Taches
+        const stainsList = document.getElementById('recap-stains-list');
+        if (stainsList) {
+            if (currentOptions.stains.length === 0) {
+                stainsList.innerHTML = '<span class="text-xs text-emerald-400 font-medium flex items-center gap-1">✓ Aucune tache signalée</span>';
+            } else {
+                stainsList.innerHTML = currentOptions.stains.map(s => {
+                    return `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-amber-950/80 text-amber-300 border border-amber-600/40">💧 ${s}</span>`;
+                }).join('');
+            }
+        }
+
+        // 5. Notes
+        const notesText = document.getElementById('recap-notes-text');
+        const inputVal = document.getElementById('modal-notes-input') ? document.getElementById('modal-notes-input').value.trim() : '';
+        if (notesText) {
+            if (inputVal) {
+                notesText.textContent = `"${inputVal}"`;
+                notesText.className = 'text-xs text-amber-300 mt-1 font-medium';
+            } else {
+                notesText.textContent = 'Aucune note particulière';
+                notesText.className = 'text-xs text-slate-500 mt-1 italic';
             }
         }
     }
@@ -2109,17 +2361,30 @@
             document.getElementById('modal-notes-input').value = currentOptions.notes;
         }
 
+        // Set item image in modal header
+        const modalImg = document.getElementById('options-modal-img');
+        const modalImgContainer = document.getElementById('options-modal-img-container');
+        const rawImgPath = isAddingNewItem ? (pendingItem ? pendingItem.image_path : null) : (cart[currentOptionsIndex] ? (allItems.find(i => i.id === cart[currentOptionsIndex].id)?.image_path || null) : null);
+        if (rawImgPath && modalImg && modalImgContainer) {
+            modalImg.src = encodeURI(rawImgPath.startsWith('/') ? rawImgPath : '/' + rawImgPath);
+            modalImgContainer.style.display = 'flex';
+        } else if (modalImgContainer) {
+            modalImgContainer.style.display = 'none';
+        }
+
         // Reset badge active classes
         document.querySelectorAll('#options-modal .option-badge').forEach(badge => {
-            const badgeText = badge.textContent.trim();
-            const isActive = currentOptions.colors.includes(badgeText) || 
-                             currentOptions.patterns.includes(badgeText) || 
-                             currentOptions.defects.includes(badgeText) || 
-                             currentOptions.stains.includes(badgeText);
+            const badgeVal = (badge.getAttribute('data-option-value') || badge.querySelector('.badge-text')?.textContent || badge.textContent).trim();
+            const isActive = currentOptions.colors.includes(badgeVal) || 
+                             currentOptions.patterns.includes(badgeVal) || 
+                             currentOptions.defects.includes(badgeVal) || 
+                             currentOptions.stains.includes(badgeVal);
 
             updateOptionBadgeState(badge, isActive);
         });
 
+        // Initialize at Step 1 and open
+        goToOptionsStep(1);
         document.getElementById('options-modal').classList.remove('hidden');
     }
 
@@ -2129,6 +2394,7 @@
         pendingItem = null;
         pendingPrice = 0;
         isAddingNewItem = false;
+        currentOptionsStep = 1;
     }
 
     function toggleItemOption(type, value, btn) {
@@ -2140,6 +2406,12 @@
         } else {
             currentOptions[type].splice(index, 1);
             updateOptionBadgeState(btn, false);
+        }
+
+        updateOptionsCounters();
+        goToOptionsStep(currentOptionsStep); // refresh tabs selection indicators
+        if (currentOptionsStep === 5) {
+            updateOptionsSummary();
         }
     }
 
@@ -2154,8 +2426,7 @@
             const currentService = allServices.find(s => s.id === selectedServiceId);
             const sName = currentService ? currentService.name : 'Service';
 
-            const isCarpet = (pendingItem.is_carpet) || (pendingItem.unit_type === 'm2') || 
-                             (pendingItem.name && (pendingItem.name.toLowerCase().includes('tapis') || pendingItem.name.toLowerCase().includes('m²')));
+            const isCarpet = checkIfItemIsCarpet(pendingItem);
             const isKiloService = currentService && (currentService.code === 'au_kilo' || currentService.name.toLowerCase().includes('kilo') || selectedServiceId === 4);
             const stdWeightG = pendingItem.standard_weight ? parseFloat(pendingItem.standard_weight) : 1000;
             const stdWeightKg = stdWeightG / 1000;
@@ -2218,6 +2489,7 @@
             updateCartCalculations();
             closePaymentView();
             closeOptionsModal();
+            scrollCartToBottom();
         } else if (currentOptionsIndex !== null) {
             // Case B: Edit existing item
             cart[currentOptionsIndex].colors = [...currentOptions.colors, ...currentOptions.patterns];
@@ -2239,8 +2511,11 @@
         document.getElementById('new-client-modal').classList.remove('hidden');
     }
 
-    function closeNewClientModal() {
+    function closeNewClientModal(reopenSelection = true) {
         document.getElementById('new-client-modal').classList.add('hidden');
+        if (isCheckoutFlow && reopenSelection) {
+            openClientSelectionModal(true);
+        }
     }
 
     function submitNewClient(e) {
@@ -2252,11 +2527,30 @@
         const address = document.getElementById('new-client-address').value.trim();
         const remarks = document.getElementById('new-client-remarks').value.trim();
 
+        // RÈGLE : Si le numéro de téléphone n'est pas entré, le client passe directement comme Passager
+        if (!phone) {
+            clearSelectedClient(); // Active le Client Passager (GUEST)
+            closeNewClientModal(false);
+            showAppAlert("Numéro de téléphone non renseigné : la commande passe directement sous le Client Passager.", "info", "Client Passager");
+            if (isCheckoutFlow) {
+                openCheckoutPaymentModal();
+            }
+            return;
+        }
+
+        if (!name) {
+            const errBox = document.getElementById('new-client-error');
+            errBox.textContent = "Le nom du client est obligatoire.";
+            errBox.classList.remove('hidden');
+            return;
+        }
+
         fetch('/api/clients', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
             },
             body: JSON.stringify({
                 name,
@@ -2266,14 +2560,28 @@
                 remarks
             })
         })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                selectClient(data.client);
-                closeNewClientModal();
+        .then(async res => {
+            const data = await res.json();
+            return { ok: res.ok, data };
+        })
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                selectClient(data.client, false);
+                closeNewClientModal(false);
+                showAppAlert(`Client « ${data.client.name} » enregistré avec succès !`, "success", "Client Enregistré");
+                if (isCheckoutFlow) {
+                    openCheckoutPaymentModal();
+                }
             } else {
                 const errBox = document.getElementById('new-client-error');
-                errBox.textContent = data.message || "Erreur lors de la création.";
+                let msg = data.message;
+                if (data.errors) {
+                    const firstKey = Object.keys(data.errors)[0];
+                    if (firstKey && data.errors[firstKey][0]) {
+                        msg = data.errors[firstKey][0];
+                    }
+                }
+                errBox.textContent = msg || "Erreur lors de la création du client.";
                 errBox.classList.remove('hidden');
             }
         })
@@ -2369,6 +2677,7 @@
             target_delivery_date: targetDeliveryDate,
             remarks: remarks,
             is_express: isExpress,
+            is_wholesale: pricingMode === 'wholesale',
             total_weight: orderTotalWeight > 0 ? parseFloat(orderTotalWeight.toFixed(3)) : null,
             items: payloadItems
         };
@@ -2388,36 +2697,55 @@
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                // Lancer l'impression complète si l'option n'est pas cochée
-                if (!noPrint) {
-                    printOrder(data.order_id, 'all');
-                }
+                const finishCheckout = () => {
+                    const alertMsg = editingOrder ? `Ticket N° ${data.ticket_number} modifié avec succès !` : `Ticket N° ${data.ticket_number} enregistré avec succès !`;
+                    const alertTitle = editingOrder ? "Commande Modifiée" : "Commande Enregistrée";
 
-                const alertMsg = editingOrder ? `Ticket N° ${data.ticket_number} modifié avec succès !` : `Ticket N° ${data.ticket_number} enregistré avec succès !`;
-                const alertTitle = editingOrder ? "Commande Modifiée" : "Commande Enregistrée";
-
-                showAppAlert(alertMsg, "success", alertTitle, () => {
-                    if (editingOrder) {
-                        window.location.href = "{{ route('orders.index') }}";
+                    showAppAlert(alertMsg, "success", alertTitle, () => {
+                        if (editingOrder) {
+                            window.location.href = "{{ route('orders.index') }}";
+                        }
+                    });
+                    
+                    if (!editingOrder) {
+                        // Clear cart
+                        cart = [];
+                        // Reset express checkbox
+                        document.getElementById('express-toggle-input').checked = false;
+                        document.getElementById('no-print-toggle').checked = false;
+                        renderCart();
+                        clearSelectedClient();
+                        
+                        // Reset ticket number input to next sequential number
+                        incrementNextTicketNumber(data.ticket_number);
+                        document.getElementById('remarks-input').value = '';
+                        document.getElementById('paid-amount-input').value = 0;
+                        
+                        updateCartCalculations();
                     }
-                });
-                
-                if (!editingOrder) {
-                    // Clear cart
-                    cart = [];
-                    // Reset express checkbox
-                    document.getElementById('express-toggle-input').checked = false;
-                    document.getElementById('no-print-toggle').checked = false;
-                    renderCart();
-                    clearSelectedClient();
-                    
-                    // Reset ticket number input (attributed at validation)
-                    const tInput = document.getElementById('ticket-number-input');
-                    if (tInput) tInput.value = '';
-                    document.getElementById('remarks-input').value = '';
-                    document.getElementById('paid-amount-input').value = 0;
-                    
-                    updateCartCalculations();
+                };
+
+                // Lancer l'impression si l'option "Ne pas imprimer" n'est pas cochée
+                if (!noPrint) {
+                    getMergedPrinterConfig().then(cfg => {
+                        // Si l'impression d'étiquettes est activée et qu'on demande confirmation du nombre
+                        if (cfg.autoPrintTags !== false && (cfg.tagPrintMode === 'prompt' || !cfg.tagPrintMode)) {
+                            // Imprimer le reçu client d'abord si activé
+                            if (cfg.autoPrintReceipt !== false) {
+                                printOrder(data.order_id, 'ticket', null, true);
+                            }
+                            // Calculer le nombre total de pièces dans le panier
+                            const defaultPieces = cart.reduce((sum, item) => sum + ((item.pieces || 1) * (item.qty || 1)), 0);
+                            // Ouvrir le petit popup compact pour choisir le nombre d'étiquettes
+                            promptTagCountAndPrint(data.order_id, defaultPieces, finishCheckout);
+                        } else {
+                            // Mode automatique ou pas de prompt: imprimer tout directement puis terminer
+                            printOrder(data.order_id, 'all', null, true);
+                            finishCheckout();
+                        }
+                    });
+                } else {
+                    finishCheckout();
                 }
             } else {
                 showAppAlert(`Erreur : ${data.message}`, "error", "Erreur");
@@ -2446,8 +2774,7 @@
                     document.getElementById('no-print-toggle').checked = false;
                     renderCart();
                     clearSelectedClient();
-                    const tInput = document.getElementById('ticket-number-input');
-                    if (tInput) tInput.value = '';
+                    incrementNextTicketNumber();
                     document.getElementById('remarks-input').value = '';
                     document.getElementById('paid-amount-input').value = 0;
                     updateCartCalculations();
@@ -2534,6 +2861,7 @@
 
         // Set labels
         const clientName = selectedClient ? selectedClient.name : 'Client Passage';
+        const isGuest = !selectedClient || !selectedClient.id || selectedClient.id === defaultClient.id;
         const ticketBadge = document.getElementById('cpay-ticket-badge');
         const clientNameElem = document.getElementById('cpay-client-name');
         const totalNetElem = document.getElementById('cpay-total-net');
@@ -2547,7 +2875,9 @@
                 ticketBadge.className = "text-emerald-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/30";
             }
         }
-        if (clientNameElem) clientNameElem.textContent = clientName;
+        if (clientNameElem) {
+            clientNameElem.textContent = isGuest ? `${clientName} (Passager)` : clientName;
+        }
         if (totalNetElem) totalNetElem.textContent = `${cpayTotalNet} DA`;
 
         cpayRefreshDisplay();
@@ -2565,6 +2895,7 @@
             modal.classList.add('hidden');
             modal.style.setProperty('display', 'none', 'important');
         }
+        isCheckoutFlow = false;
     };
 
     window.cpayPressKey = function(digit) {
@@ -2700,8 +3031,41 @@
         submitOrder();
     };
 
-    // Keyboard support for physical numpad
+    // Keyboard support for client selection & payment modals
     document.addEventListener('keydown', function(e) {
+        const detailsModal = document.getElementById('billing-expanded-view');
+        if (detailsModal && !detailsModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closePaymentView();
+                return;
+            }
+        }
+
+        const clientModal = document.getElementById('client-select-modal');
+        if (clientModal && !clientModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeClientSelectionModal();
+                isCheckoutFlow = false;
+                return;
+            } else if (e.key === 'Enter') {
+                const searchInput = document.getElementById('client-search-input');
+                if (document.activeElement === searchInput) {
+                    const firstBtn = document.querySelector('#client-select-results button');
+                    if (firstBtn) {
+                        e.preventDefault();
+                        firstBtn.click();
+                        return;
+                    } else if (!searchInput.value.trim()) {
+                        e.preventDefault();
+                        confirmCurrentClientAndProceed();
+                        return;
+                    }
+                }
+            }
+        }
+
         const modal = document.getElementById('checkout-payment-modal');
         if (!modal || modal.classList.contains('hidden') || modal.style.display === 'none') {
             return;
