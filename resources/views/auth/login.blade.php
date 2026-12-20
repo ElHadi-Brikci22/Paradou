@@ -63,21 +63,20 @@
             <form action="{{ url('/login') }}" method="POST" class="space-y-4">
                 @csrf
 
-                <!-- Mot de passe / Code PIN Unique -->
+                <!-- Mot de passe unique -->
                 <div>
-                    <label for="password" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <label for="password" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center">
                         <span class="flex items-center">
                             <svg class="h-3.5 w-3.5 mr-1.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
-                            Code PIN / Mot de Passe
+                            Mot de Passe
                         </span>
-                        <span class="text-[10px] text-indigo-400/80 font-normal">Authentification directe</span>
                     </label>
 
                     <div class="relative">
                         <input id="password" name="password" type="password" autocomplete="current-password" required autofocus
-                               placeholder="Saisissez votre code ou mot de passe"
+                               placeholder="Saisissez votre mot de passe"
                                class="w-full bg-slate-950 border @error('password') border-rose-500 @else border-slate-800 @enderror rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all pr-11 text-center font-mono tracking-wider">
                         
                         <!-- Toggle Afficher/Masquer -->
@@ -100,10 +99,6 @@
                             <span>{{ $message }}</span>
                         </p>
                     @enderror
-
-                    <p class="mt-2 text-[11px] text-slate-500 text-center">
-                        Le système détecte automatiquement votre profil (Admin / Caissier)
-                    </p>
                 </div>
 
                 <!-- Bouton de validation -->
@@ -114,17 +109,13 @@
                     </svg>
                 </button>
             </form>
-
-            <div class="mt-5 pt-3 border-t border-slate-800/80 text-center text-[10px] text-slate-500">
-                Déconnexion auto : 2 min Admin • 10 min Caissier
-            </div>
         </div>
         </div>
     </div>
 
     <!-- Footer / Copyright Hadi Brikci -->
     <footer class="w-full max-w-xl text-center py-3 text-[11px] text-slate-500 shrink-0 select-none space-y-1">
-        <p>© {{ date('Y') }} <span class="font-bold text-slate-400">PARADOU POS</span> • Conçu & développé par <strong class="text-indigo-400 font-bold">Hadi Brikci</strong></p>
+        <p>© {{ date('Y') }} <span class="font-bold text-slate-400">PARADOU POS</span> <span class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/80 text-indigo-400 font-mono text-[10px] font-bold">{{ config('paradou.version', 'v1.0') }}</span> • Conçu & développé par <strong class="text-indigo-400 font-bold">Hadi Brikci</strong></p>
         <p class="flex flex-wrap items-center justify-center gap-x-2 text-[10px] text-slate-400">
             <span class="inline-flex items-center space-x-1 text-slate-300 font-mono">
                 <svg class="h-3 w-3 text-emerald-400 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">

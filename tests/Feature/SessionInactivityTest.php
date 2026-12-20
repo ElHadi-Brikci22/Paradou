@@ -93,11 +93,13 @@ class SessionInactivityTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Code PIN / Mot de Passe');
-        $response->assertSee('Authentification directe');
+        $response->assertSee('Mot de Passe');
+        $response->assertSee('Saisissez votre mot de passe');
+        $response->assertSee('v1.0');
+        $response->assertDontSee('Code PIN');
+        $response->assertDontSee('Authentification directe');
+        $response->assertDontSee('Déconnexion auto');
         $response->assertDontSee('patron@example.com');
-        $response->assertSee('2 min Admin');
-        $response->assertSee('10 min Caissier');
 
         $loginResponse = $this->post('/login', ['password' => '123456']);
         $loginResponse->assertRedirect('/');

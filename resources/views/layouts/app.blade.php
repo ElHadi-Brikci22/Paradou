@@ -554,7 +554,7 @@
             <span class="text-slate-600 hidden sm:inline">•</span>
             <span class="text-slate-400 hidden sm:inline">Système Tactile & Gestion</span>
             <span class="text-slate-600">•</span>
-            <span class="text-slate-500 font-mono text-[10px]">v2026</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/80 text-indigo-400 font-mono text-[10px] font-bold">{{ config('paradou.version', 'v1.0') }}</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>© {{ date('Y') }} Tous droits réservés</span>
