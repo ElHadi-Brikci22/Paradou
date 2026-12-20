@@ -92,10 +92,12 @@ if (file_exists($hotFile)) {
     @unlink($hotFile);
 }
 
-// 5. Création de l'arborescence storage
+// 5. Création de l'arborescence storage (et copie propre des dictionnaires rubriques + paramètres ticket)
 echo "[*] Initialisation de l'arborescence storage...\n";
 $storageDirs = [
     'storage/app/public',
+    'storage/app/db',
+    'storage/app/Menu',
     'storage/framework/cache/data',
     'storage/framework/sessions',
     'storage/framework/views',
@@ -110,17 +112,53 @@ foreach ($storageDirs as $sd) {
     }
 }
 
-// 6. Protection du code PHP dans 'app/' (Obfuscation & Suppression des commentaires)
-echo "[*] Protection du code source PHP (suppression des commentaires et minification)...\n";
+foreach (['storage/app/db', 'storage/app/Menu'] as $rubricDir) {
+    $srcRubric = $sourceDir . DIRECTORY_SEPARATOR . $rubricDir;
+    $dstRubric = $targetDir . DIRECTORY_SEPARATOR . $rubricDir;
+    if (is_dir($srcRubric)) {
+        copyDirectory($srcRubric, $dstRubric);
+    }
+}
+$ticketSettingsSrc = $sourceDir . DIRECTORY_SEPARATOR . 'storage/app/ticket_settings.json';
+if (file_exists($ticketSettingsSrc)) {
+    copy($ticketSettingsSrc, $targetDir . DIRECTORY_SEPARATOR . 'storage/app/ticket_settings.json');
+}
+
+// Sécurité : retirer l'outil d'émission de licences et toute clé privée du package client
+$filesToExcludeFromClient = [
+    $targetDir . DIRECTORY_SEPARATOR . 'app/Console/Commands/IssueLicenseCommand.php',
+    $targetDir . DIRECTORY_SEPARATOR . 'storage/app/license.key',
+];
+foreach ($filesToExcludeFromClient as $excludePath) {
+    if (file_exists($excludePath)) {
+        @unlink($excludePath);
+    }
+}
+$privateDirInTarget = $targetDir . DIRECTORY_SEPARATOR . 'storage/app/private';
+if (is_dir($privateDirInTarget)) {
+    deleteDirectory($privateDirInTarget);
+}
+
+// 6. Protection du code PHP dans 'app/' (Suppression commentaires + encodage obfusqué des couches critiques)
+echo "[*] Protection et obfuscation du code source PHP...\n";
 $phpFiles = getPhpFiles($targetDir . DIRECTORY_SEPARATOR . 'app');
 $protectedCount = 0;
+$encodedCount = 0;
 
 foreach ($phpFiles as $file) {
-    if (protectPhpFile($file)) {
+    $normalizedPath = str_replace('\\', '/', $file);
+    $isCriticalLayer = str_contains($normalizedPath, '/app/Services/')
+        || str_contains($normalizedPath, '/app/Http/Middleware/')
+        || str_contains($normalizedPath, '/app/Http/Controllers/');
+
+    if ($isCriticalLayer && encodePhpFile($file)) {
+        $encodedCount++;
+        $protectedCount++;
+    } elseif (protectPhpFile($file)) {
         $protectedCount++;
     }
 }
-echo "    -> {$protectedCount} fichiers PHP protégés et débarrassés de tout commentaire.\n";
+echo "    -> {$protectedCount} fichiers PHP nettoyés ({$encodedCount} encodés/obfusqués pour Services, Middlewares & Contrôleurs).\n";
 
 // 7. Génération du fichier .env de production sécurisé
 echo "[*] Génération de la configuration .env de production...\n";
@@ -135,10 +173,13 @@ if (file_exists($sourceEnv)) {
 
 $prodEnv = <<<ENV
 APP_NAME=Paradou
+APP_VERSION=v1.0
 APP_ENV=production
 APP_KEY={$appKey}
 APP_DEBUG=false
 APP_URL=http://127.0.0.1:8000
+AUTO_LOGOUT_ENABLED=false
+PARADOU_LICENSE_ENFORCED=true
 
 APP_LOCALE=fr
 APP_FALLBACK_LOCALE=fr
@@ -223,7 +264,9 @@ if "%ERRORLEVEL%"=="1" (
     )
 )
 
-rem 4. Demarrer le serveur de caisse sur le port 8000
+rem 4. Appliquer automatiquement les migrations SQL si necessaire puis demarrer le serveur
+"%PHP_EXE%" artisan migrate --force >nul 2>&1
+
 netstat -ano | findstr :8000 | findstr LISTENING >nul
 if "%ERRORLEVEL%"=="1" (
     echo [*] Demarrage du moteur de caisse...
@@ -322,9 +365,19 @@ echo [*] Veuillez patienter quelques secondes...
 "%MYSQL_EXE%" -u root < "%BASE_DIR%database.sql"
 
 if %ERRORLEVEL% equ 0 (
+    echo [*] Mise a jour automatique de la structure de base de donnees ^(migrations^)...
+    set "PHP_EXE=php.exe"
+    if exist "C:\laragon\bin\php" (
+        for /d %%D in ("C:\laragon\bin\php\php-8*") do (
+            if exist "%%D\php.exe" set "PHP_EXE=%%D\php.exe"
+        )
+    )
+    "%PHP_EXE%" artisan migrate --force
+    "%PHP_EXE%" artisan cache:clear
+    "%PHP_EXE%" artisan view:cache
     echo.
     echo ===================================================================
-    echo  [OK] Base de donnees importee avec succes dans MySQL !
+    echo  [OK] Base de donnees importee et mise a jour avec succes !
     echo ===================================================================
 ) else (
     echo.
@@ -420,11 +473,8 @@ function getPhpFiles(string $dir): array
     return $files;
 }
 
-function protectPhpFile(string $filePath): bool
+function stripPhpComments(string $code): string
 {
-    $code = file_get_contents($filePath);
-    if (empty($code)) return false;
-
     $tokens = token_get_all($code);
     $output = '';
 
@@ -433,7 +483,6 @@ function protectPhpFile(string $filePath): bool
             $id = $token[0];
             $text = $token[1];
 
-            // Retirer tous les commentaires simples et blocs PHPDoc
             if ($id === T_COMMENT || $id === T_DOC_COMMENT) {
                 continue;
             }
@@ -443,8 +492,60 @@ function protectPhpFile(string $filePath): bool
         }
     }
 
-    // Nettoyer les sauts de lignes multiples consecutives
-    $cleaned = preg_replace("/(\r?\n){3,}/", "\n\n", $output);
+    return preg_replace("/(\r?\n){3,}/", "\n\n", $output);
+}
 
-    return (bool) file_put_contents($filePath, $cleaned);
+function protectPhpFile(string $filePath): bool
+{
+    $code = file_get_contents($filePath);
+    if (empty($code)) return false;
+
+    return (bool) file_put_contents($filePath, stripPhpComments($code));
+}
+
+function encodePhpFile(string $filePath): bool
+{
+    $code = file_get_contents($filePath);
+    if (empty($code) || !function_exists('gzdeflate')) {
+        return protectPhpFile($filePath);
+    }
+
+    $stripped = stripPhpComments($code);
+    // Retirer la balise d'ouverture <?php (et eventuelle balise fermante) pour execution propre via eval()
+    $body = preg_replace('/^\s*<\?php\s*/i', '', $stripped);
+    $body = preg_replace('/\?>\s*$/', '', $body);
+
+    $key = random_bytes(16);
+    $compressed = gzdeflate($body, 9);
+    if ($compressed === false) {
+        return protectPhpFile($filePath);
+    }
+
+    $len = strlen($compressed);
+    $keyLen = strlen($key);
+    $xored = '';
+    for ($i = 0; $i < $len; $i++) {
+        $xored .= $compressed[$i] ^ $key[$i % $keyLen];
+    }
+
+    $b64Data = base64_encode($xored);
+    $b64Key = base64_encode($key);
+
+    $loader = <<<PHP
+<?php
+eval((static function (): string {
+    \$k = base64_decode('{$b64Key}');
+    \$d = base64_decode('{$b64Data}');
+    \$l = strlen(\$d);
+    \$kl = strlen(\$k);
+    \$o = '';
+    for (\$i = 0; \$i < \$l; \$i++) {
+        \$o .= \$d[\$i] ^ \$k[\$i % \$kl];
+    }
+    return (string) gzinflate(\$o);
+})());
+
+PHP;
+
+    return (bool) file_put_contents($filePath, $loader);
 }

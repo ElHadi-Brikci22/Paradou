@@ -15,6 +15,7 @@ use App\Http\Controllers\ClientApiController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderManagementController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\LicenseController;
 use App\Http\Controllers\TicketPrintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
@@ -25,6 +26,10 @@ use App\Http\Controllers\Admin\PriceController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\StaffLeaveController;
 use App\Http\Controllers\Admin\BackupController;
+
+// Offline License Activation Routes (exempt from CheckLicense middleware)
+Route::get('/license/activate', [LicenseController::class, 'showActivation'])->name('license.activate');
+Route::post('/license/activate', [LicenseController::class, 'activate'])->name('license.store');
 
 // Public Auth Routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

@@ -49,6 +49,17 @@
                 </p>
             </div>
 
+            @if(session('success'))
+                <div class="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start space-x-2.5 text-emerald-300">
+                    <svg class="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <div class="text-xs leading-snug font-medium">
+                        {{ session('success') }}
+                    </div>
+                </div>
+            @endif
+
             @if(session('warning') || request()->has('expired'))
                 <div class="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start space-x-2.5 text-amber-300">
                     <svg class="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">

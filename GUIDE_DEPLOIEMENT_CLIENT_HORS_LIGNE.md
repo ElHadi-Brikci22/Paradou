@@ -25,11 +25,11 @@ Un script automatisé en un clic a été créé à la racine :
    * ❌ Aucun dossier `tests/` (vos 58 tests restent confidentiels).
    * ❌ Aucun dossier `scripts/` (vos scripts Python, extracteurs Excel, etc. ne sont pas copiés).
    * ❌ Aucun dossier `node_modules/` (seuls les fichiers CSS/JS déjà minifiés et compilés dans `public/build/` sont livrés).
-2. **Protection du code source PHP** :
-   * Tous les fichiers PHP de `app/` (Controllers, Services, Models, Commands) sont traités par un nettoyeur syntaxique.
-   * Tous les commentaires internes (`//`, `/* */`, `/** */`) et annotations de conception sont effacés.
-   * La mise en page est compactée pour empêcher l'analyse du code.
-3. **Configuration de production sécurisée** :
+3. **Protection du code source PHP & Licence Hors-Ligne** :
+   * Tous les fichiers PHP de `app/` sont nettoyés (suppression des commentaires), et les couches critiques (`Services/`, `Http/Middleware/`, `Http/Controllers/`) sont **encodées/obfusquées** dans le package client.
+   * La commande génératrice de licences (`IssueLicenseCommand.php`) et la clé privée maître (`storage/app/private/`) sont automatiquement exclues.
+   * `.env` généré active **`PARADOU_LICENSE_ENFORCED=true`** et `APP_DEBUG=false`.
+4. **Configuration de production sécurisée** :
    * Génération automatique d'un `.env` de production avec `APP_DEBUG=false` (aucune erreur Laravel avec arborescence ou variables d'environnement ne pourra s'afficher à l'écran).
 3. **Installateur Desktop Electron intégré** :
    * L'installateur officiel `Paradou POS Caisse Setup 1.0.0.exe` est automatiquement copié dans le sous-dossier `Installateur_Desktop/`.
@@ -50,7 +50,8 @@ Sur l'ordinateur du client, il suffit de :
 2. Copier le dossier **`Paradou_Client_Production`** dans son dossier Laragon (ex: `C:\laragon\www\Paradou`).
 3. Lancer **`1_Installer_Application_Desktop.bat`** pour installer l'application tactile Electron native.
 4. Lancer **`Creer_Raccourci_Bureau.bat`** pour créer l'icône de caisse sur le Bureau.
-5. Importer la base avec `mysql -u root < database.sql`.
+5. Importer la base avec `2_Importer_Base_De_Donnees.bat` (crée la base propre à jour avec le catalogue complet et un seul compte initial **`Admin`**, mot de passe **`123456`**).
+6. **Activer la licence hors-ligne :** au 1er lancement sur le poste client, copier le **Code Machine** (`PRDO-XXXX-XXXX-XXXX`) affiché à l'écran, puis générer la clé depuis votre PC maître via **`Generer_Cle_Licence_Client.bat`** (ou `php artisan license:issue`) et la coller sur l'écran d'activation du client.
 
 ---
 

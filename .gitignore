@@ -19,6 +19,10 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/app/license.key
+/storage/app/private/
+/licences_clients/
+*.secret
 /storage/pail
 /storage/framework/lsp-*.php
 /vendor

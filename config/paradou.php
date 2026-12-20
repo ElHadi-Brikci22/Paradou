@@ -26,4 +26,14 @@ return [
     | 2 minutes for admins and 10 minutes for cashiers.
     */
     'auto_logout_enabled' => env('AUTO_LOGOUT_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Offline Hardware-Bound Licensing (Ed25519)
+    |--------------------------------------------------------------------------
+    | When license_enforced is true, the application requires a valid signed
+    | PARADOU1 license key bound to this machine's hardware ID.
+    */
+    'license_enforced' => env('PARADOU_LICENSE_ENFORCED', false),
+    'license_public_key' => env('PARADOU_LICENSE_PUBLIC_KEY', 'nPuxrvgiylPTwE5Z7pcciCBpQL/xwH5x4ctffNVEFC0='),
 ];

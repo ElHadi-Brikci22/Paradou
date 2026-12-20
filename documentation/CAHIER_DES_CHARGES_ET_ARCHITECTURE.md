@@ -258,6 +258,7 @@ erDiagram
 
 | Zone | Préfixe / Routes principales | Contrôleur | Accès |
 | :--- | :--- | :--- | :--- |
+| **Licence Hors-Ligne** | `/license/activate` (`GET`, `POST`) | `LicenseController` | Public (Exempt `CheckLicense`) |
 | **Authentification** | `/login`, `/logout` | `Auth\LoginController` | Public / Auth |
 | **Reçus Publics QR** | `/r/{identifier}`, `/r/{identifier}/pdf` | `TicketPrintController` | Public |
 | **Caisse Tactile** | `/`, `/orders` (POST) | `CheckoutController`, `OrderController` | Auth (Admin + Caissier) |
@@ -272,10 +273,12 @@ erDiagram
 
 - **Transactions atomiques (`DB::transaction`) & verrous (`lockForUpdate`) :** Utilisés à la création/modification de commande, à l'attribution des numéros de tickets (`000001` et `GR-0001`), aux livraisons et règlements de crédits.
 - **Hachage & Protection CSRF :** Mots de passe hashés Bcrypt (12 rounds), jetons CSRF sur tous les formulaires Web, requêtes Eloquent paramétrées contre les injections SQL.
+- **Protection Licence Hors-Ligne (`LicenseService` & `CheckLicense`) :** signature asymétrique **Ed25519** (`sodium`) liée à l'empreinte matérielle Windows (`PRDO-XXXX-XXXX-XXXX` via `MachineGuid` + `Win32_ComputerSystemProduct.UUID`), activée par `PARADOU_LICENSE_ENFORCED=true` dans les packages clients, et encodage/obfuscation des couches critiques dans `scripts/package_client_release.php`.
 - **Suite de Tests Automatisés (`tests/Feature/`) :**
   - `TicketNumberAssignmentTest` (compteurs séquentiels Détail et Gros `GR-`)
   - `ActorDashboardStatsTest` (avances liées, congés, dossier 360° acteur)
   - `ExpenseManagementTest` (ajout/suppression charges et catégories personnalisées)
+  - `LicenseActivationTest` (Code Machine, signature Ed25519, blocage copie autre PC, expiration)
   - `CashierWorkflowTest`, `AdminWorkflowTest`, `OrderCreditTest`, `CarpetMeasurementTest`, `KiloServiceTest`, `MultiPieceGarmentTest`, `CatalogCarpetItemTest`, `BackupTest`, `PublicReceiptTest`, `PosApiTest`, `SessionInactivityTest`, `PerformanceAndCacheTest`.
 
 ---
@@ -292,3 +295,4 @@ erDiagram
 | **2026-12-16** | `v1.7.0` | **Refactoring Code Lot B (B1, B2, B3) :** création de `App\Services\RubricsService` et `config/paradou.php` (suppression de la duplication et des chemins personnels codés en dur across `CheckoutController`, `Admin\RubricsController`, `Api\PosApiController`) ; découpage en helpers dédiés de `Admin\DashboardController` et `OrderController` (`store`/`update` unifiés) ; activation propre de `AutoLogoutOnInactivity` via `AUTO_LOGOUT_ENABLED=false` ; extraction des modales de `checkout/index.blade.php`, `orders/index.blade.php` et `admin/dashboard.blade.php` vers `partials/`. |
 | **2026-12-17** | `v1.8.0` | **Optimisation Performance & Consolidation Tests (70/70) :** création de `App\Services\CatalogCacheService` (cache JSON du catalogue + invalidation automatique par hooks Eloquent dans `AppServiceProvider`), mise en cache des chemins d'icônes dans `RubricsService`, en-têtes `Cache-Control: public, max-age=86400` sur `/option-image/*`, migration d'indexation MySQL (`add_performance_indexes`), rendu paresseux des onglets `/admin/prices` (`11,4 Mo → 2,1 Mo`), allègement `itemsMap` sur `/admin/catalog`, `DocumentFragment` + debounce recherche client (`150 ms` + `AbortController`) sur la caisse, et mise à jour des tests (`70/70` réussis, `497` assertions). |
 | **2026-12-20** | `v1.0` | **Épuration Écran Connexion & Badge Version (`config/paradou.php`) :** nettoyage des textes redondants sur `auth/login.blade.php` (`Mot de Passe` uniquement, suppression mentions PIN / détection / déconnexion auto), ajout du badge dynamique `v1.0` (`APP_VERSION`) dans le pied de page de connexion et du layout principal (`layouts/app.blade.php`). |
+| **2026-12-20** | `v1.1-dev` | **Système de Licence Hors-Ligne (Ed25519 + Empreinte Matérielle) & Socle SQL Client :** création de `App\Services\LicenseService`, `CheckLicense`, `LicenseController`, vue `resources/views/license/activate.blade.php`, commande privée `php artisan license:issue` + `Generer_Cle_Licence_Client.bat`, renforcement du packager `scripts/package_client_release.php` (`PARADOU_LICENSE_ENFORCED=true`, exclusions secrets/outil de signature, encodage/obfuscation des couches critiques, migrations auto à l'import/démarrage), régénération propre de `database.sql` (31 migrations, 368 articles, 0 commande test, un seul compte `Admin` / `123456`) et ajout de `LicenseActivationTest`. |

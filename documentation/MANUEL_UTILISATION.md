@@ -34,8 +34,8 @@
 - Le système démarre automatiquement MySQL et le serveur local (`http://localhost:8000`) puis ouvre l'interface caisse.
 
 ### Étape 2 : Se connecter (Authentification directe sans nom d'utilisateur)
-1. Sur l'écran de connexion (`/login`), le curseur est automatiquement placé dans le champ **Code PIN / Mot de Passe**.
-2. Saisissez simplement **votre mot de passe / code unique** (utilisez l'icône œil 👁️ si besoin pour vérifier la saisie).
+1. Sur l'écran de connexion (`/login`), le curseur est automatiquement placé dans le champ **Mot de Passe**.
+2. Saisissez simplement **votre mot de passe** (sur une nouvelle installation client, le compte administrateur initial **`Admin`** utilise le mot de passe **`123456`** ; utilisez l'icône œil 👁️ si besoin pour vérifier la saisie).
 3. Appuyez sur **Entrée** ou cliquez sur **Connexion →**.
 4. **Le système détecte automatiquement votre profil** (Admin ou Caissier) et vous redirige vers la caisse tactile.
    - Si le code n'appartient à aucun compte, le message *« Mot de passe incorrect. »* s'affiche.
@@ -245,3 +245,20 @@ Depuis le menu **Gestion** dans la barre supérieure *(Administrateur uniquement
   - **Vert :** Connecté.
   - **Rouge :** Hors-ligne — les nouvelles commandes validées sont mises en sécurité dans la file locale (`localStorage`) avec un badge compteur.
   - **Orange :** Synchronisation automatique en cours vers le serveur dès que le réseau revient (cliquez sur la pastille pour forcer une vérification manuelle).
+
+---
+
+## 11. Activation & Gestion des Licences Hors-Ligne (Déploiement Client)
+
+Les builds exportés pour les clients (`PARADOU_LICENSE_ENFORCED=true`) protègent l'application contre la copie sur un autre ordinateur sans autorisation, même sans connexion Internet.
+
+### A. Côté Poste Client (Première installation ou nouvel ordinateur)
+1. Au premier lancement (`http://127.0.0.1:8000`), l'application redirige automatiquement vers l'écran **Activation de Licence** (`/license/activate`).
+2. Copiez le **Code Machine** affiché (format `PRDO-XXXX-XXXX-XXXX`) et transmettez-le au développeur.
+3. Collez la clé reçue (`PARADOU1....`) ou importez le fichier `.key`, puis cliquez sur **Activer la Licence**.
+4. L'application se débloque immédiatement sur ce PC (`storage/app/license.key`). Toute copie du dossier sur un autre ordinateur affichera une erreur `machine_mismatch` et demandera une nouvelle clé dédiée.
+
+### B. Côté Développeur (Génération de clé sur votre PC maître)
+1. Double-cliquez sur `Generer_Cle_Licence_Client.bat` (ou lancez `php artisan license:issue`).
+2. Saisissez le **Code Machine** (`PRDO-XXXX-XXXX-XXXX`) transmis par le client, le nom du pressing, et une durée éventuelle (ou laissez vide pour illimitée).
+3. L'outil génère et signe la clé hors-ligne avec votre clé privée (`storage/app/private/license_master_key.secret`, jamais livrée au client) et sauvegarde une copie dans `licences_clients/`.
